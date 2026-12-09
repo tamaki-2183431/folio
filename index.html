@@ -1,0 +1,2565 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F6FB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="フォリオ">
+<meta name="format-detection" content="telephone=no">
+<title>フォリオ</title>
+<style>
+:root{
+  --bg:#F4F6FB; --surface:#FFFFFF; --ink:#1C2A39; --ink-2:#48586B; --muted:#7B8794;
+  --line:#E7EBF3; --blue:#2D6DF6; --blue-press:#2159D6; --blue-soft:#EAF1FF;
+  --green:#1FA97F; --green-press:#188E6A; --green-soft:#E4F7F0;
+  --coral:#EC5350; --coral-press:#D24340; --coral-soft:#FDECEC;
+  --amber:#EFA23A;
+  --r-xl:30px; --r-lg:24px; --r-md:18px; --r-sm:13px;
+  --sh:0 10px 28px rgba(28,42,57,.07), 0 1px 2px rgba(28,42,57,.04);
+  --sh-lift:0 22px 48px rgba(28,42,57,.14);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  background:#DEE4EF;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  font-feature-settings:"palt" 0; overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+#app{
+  position:relative;width:100%;max-width:460px;margin:0 auto;height:100dvh;min-height:100dvh;
+  background:var(--bg);overflow:hidden;box-shadow:0 0 0 1px rgba(28,42,57,.04);
+}
+.screen{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:calc(var(--safe-t) + 10px) 20px calc(var(--safe-b) + 16px);
+  opacity:0;visibility:hidden;transform:translateY(10px) scale(.995);
+  transition:opacity .24s ease,transform .24s cubic-bezier(.22,.8,.3,1),visibility .24s;
+  overflow:hidden;
+}
+.screen.is-active{opacity:1;visibility:visible;transform:none}
+.screen.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* ---------- type ---------- */
+.eyebrow{font-size:11.5px;letter-spacing:.14em;font-weight:700;color:var(--muted);text-transform:uppercase}
+.tagline{font-size:26px;line-height:1.34;font-weight:700;letter-spacing:-.02em;margin:0}
+.sub{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand .mark{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(160deg,#3D7BFF,#2D6DF6 55%,#1F57D0);box-shadow:0 6px 14px rgba(45,109,246,.32)}
+.brand .mark svg{width:17px;height:17px;stroke:#fff}
+.icon-btn{
+  width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+  background:var(--surface);box-shadow:var(--sh);color:var(--ink-2);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;
+  border-radius:14px;background:var(--surface);box-shadow:var(--sh);font-size:14px;font-weight:600;color:var(--ink-2)
+}
+.back-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.back-btn:active{transform:scale(.96)}
+.screen-title{font-size:16px;font-weight:700;letter-spacing:-.01em}
+
+/* ---------- home ---------- */
+.home-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:0;padding-bottom:11vh}
+.stack-wrap{position:relative;display:flex;flex-direction:column;gap:12px}
+.shoot-card{
+  position:relative;display:block;width:100%;text-align:left;
+  border-radius:var(--r-xl);padding:22px 22px;
+  background:linear-gradient(155deg,#4A83FF 0%,#2D6DF6 48%,#1F55D2 100%);
+  color:#fff;box-shadow:0 20px 38px rgba(35,86,214,.32), 0 2px 0 rgba(255,255,255,.18) inset;
+  transition:transform .18s cubic-bezier(.22,.8,.3,1), box-shadow .18s ease;
+  overflow:hidden;
+}
+.shoot-card:active{transform:scale(.985) translateY(1px);box-shadow:0 10px 22px rgba(35,86,214,.28)}
+.shoot-inner{position:relative;display:flex;align-items:center;gap:16px;z-index:1}
+.medallion{
+  width:56px;height:56px;border-radius:20px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,255,255,.2);box-shadow:0 0 0 1px rgba(255,255,255,.24) inset;
+}
+.medallion svg{width:27px;height:27px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.shoot-copy{display:flex;flex-direction:column;gap:3px}
+.shoot-copy strong{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.shoot-copy em{font-style:normal;font-size:12.5px;color:rgba(255,255,255,.82)}
+.arrow-chip{margin-left:auto;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
+.arrow-chip svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.action-card{
+  display:flex;align-items:center;gap:15px;width:100%;text-align:left;
+  background:var(--surface);border-radius:var(--r-lg);padding:16px 16px;
+  box-shadow:var(--sh);border:1px solid rgba(231,235,243,.9);
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.action-card:active{transform:scale(.985);box-shadow:0 6px 16px rgba(28,42,57,.08)}
+.action-card .medallion{width:48px;height:48px;border-radius:16px;background:var(--blue-soft);box-shadow:none}
+.action-card .medallion svg{width:23px;height:23px;stroke:var(--blue)}
+.action-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.action-copy strong{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.action-copy em{font-style:normal;font-size:12px;color:var(--muted)}
+.badge{
+  margin-left:auto;min-width:30px;height:30px;padding:0 9px;border-radius:10px;display:grid;place-items:center;
+  background:var(--blue-soft);color:var(--blue);font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;
+}
+.badge.zero{background:#F1F4FA;color:#A6B0BE}
+.badge.green{background:var(--green-soft);color:var(--green)}
+
+.pill-row{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:13px 15px;border-radius:var(--r-md);background:rgba(255,255,255,.66);
+  border:1px solid rgba(231,235,243,.9);color:var(--ink-2);font-size:14px;font-weight:600;
+  transition:background .16s ease, transform .16s ease;
+}
+.pill-row:active{transform:scale(.99);background:#fff}
+.pill-row svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pill-row .tail{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pill-row .tail svg{width:15px;height:15px;stroke:#B9C2CF}
+.pill-group{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.foot-note{margin-top:auto;padding-top:14px;text-align:center;font-size:11px;color:#A9B3C1;line-height:1.6}
+
+/* ---------- camera ---------- */
+.screen.camera{padding:0;background:#080B10}
+.cam-stage{position:absolute;inset:0;background:#080B10;overflow:hidden}
+.cam-stage video{width:100%;height:100%;object-fit:cover;background:#000;display:block}
+.cam-frame{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.cam-corner{position:absolute;width:26px;height:26px;border:2px solid rgba(255,255,255,.6);border-radius:4px}
+.cam-corner.tl{top:calc(var(--safe-t) + 84px);left:26px;border-right:0;border-bottom:0}
+.cam-corner.tr{top:calc(var(--safe-t) + 84px);right:26px;border-left:0;border-bottom:0}
+.cam-corner.bl{bottom:200px;left:26px;border-right:0;border-top:0}
+.cam-corner.br{bottom:200px;right:26px;border-left:0;border-top:0}
+.cam-top{
+  position:absolute;top:calc(var(--safe-t) + 12px);left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;z-index:3;
+}
+.cam-close,.cam-count{
+  height:40px;border-radius:14px;display:flex;align-items:center;gap:7px;padding:0 13px;
+  background:rgba(16,20,28,.56);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  color:#fff;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.14);
+}
+.cam-close{width:40px;justify-content:center;padding:0}
+.cam-close svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round}
+.cam-count{font-variant-numeric:tabular-nums}
+.cam-count b{font-weight:700;font-size:15px}
+.cam-bottom{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 20px calc(var(--safe-b) + 16px);background:linear-gradient(to top,rgba(6,9,14,.86),rgba(6,9,14,.45) 46%,rgba(6,9,14,0))}
+.cam-hint{text-align:center;color:rgba(255,255,255,.62);font-size:11.5px;margin:0 0 14px;letter-spacing:.02em}
+.shutter-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.thumb-slot{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);overflow:hidden;display:grid;place-items:center;flex:0 0 auto}
+.thumb-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-slot svg{width:20px;height:20px;stroke:rgba(255,255,255,.4);fill:none;stroke-width:1.8}
+.shutter{
+  width:76px;height:76px;border-radius:50%;background:transparent;display:grid;place-items:center;
+  border:4px solid rgba(255,255,255,.92);flex:0 0 auto;transition:transform .1s ease;
+}
+.shutter i{width:60px;height:60px;border-radius:50%;background:#fff;display:block;transition:transform .1s ease}
+.shutter:active i{transform:scale(.9)}
+.flip-btn{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 auto}
+.flip-btn svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cam-cta{
+  width:100%;height:54px;border-radius:18px;background:var(--green);color:#fff;font-size:15.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 12px 26px rgba(31,169,127,.36);transition:transform .14s ease,opacity .14s ease;
+}
+.cam-cta:active{transform:scale(.985)}
+.cam-cta svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cam-cta[disabled]{opacity:.42;box-shadow:none}
+.cam-error{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:36px;text-align:center;color:#fff;z-index:4;background:#0B0F15;
+}
+.cam-error.show{display:flex}
+.cam-error .ic{width:64px;height:64px;border-radius:22px;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.cam-error .ic svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cam-error h2{font-size:17px;margin:0}
+.cam-error p{font-size:13px;line-height:1.7;color:rgba(255,255,255,.62);margin:0;max-width:280px}
+.cam-error .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.2)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+.flash.go{animation:flash .34s ease}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+
+/* ---------- sort ---------- */
+.sort-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+.progress-text{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+.progress-text b{color:var(--ink);font-size:14px}
+.progress-bar{height:4px;border-radius:999px;background:#E4E9F3;margin:14px 0 0;overflow:hidden;flex:0 0 auto}
+.progress-bar i{display:block;height:100%;border-radius:999px;background:var(--blue);width:0;transition:width .3s ease}
+.deck{position:relative;flex:1;margin:16px 0 8px;perspective:1200px}
+.card{
+  position:absolute;inset:0;z-index:1;border-radius:var(--r-lg);background:#fff;box-shadow:var(--sh-lift);
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+  will-change:transform;touch-action:none;
+}
+.card img{width:100%;height:100%;object-fit:contain;display:block;background:#F7F9FD;pointer-events:none;-webkit-user-drag:none}
+.card.behind{z-index:0;transform:translateY(10px) scale(.955);box-shadow:0 10px 24px rgba(28,42,57,.09);filter:saturate(.96)}
+.card.gone{transition:transform .34s cubic-bezier(.3,.8,.4,1),opacity .34s ease;opacity:0}
+.stamp{
+  position:absolute;top:22px;padding:7px 13px;border-radius:11px;font-size:13px;font-weight:800;letter-spacing:.06em;
+  border:2px solid currentColor;opacity:0;transition:opacity .12s ease;pointer-events:none;background:rgba(255,255,255,.86)
+}
+.stamp.del{left:20px;color:var(--coral);transform:rotate(-8deg)}
+.stamp.keep{right:20px;color:var(--blue);transform:rotate(8deg)}
+.stamp.share{left:50%;bottom:20px;top:auto;transform:translateX(-50%);color:var(--green)}
+.card-meta{position:absolute;left:14px;bottom:12px;font-size:11px;color:#fff;background:rgba(16,22,32,.5);padding:4px 9px;border-radius:8px;backdrop-filter:blur(8px);pointer-events:none}
+.sort-actions{display:flex;align-items:flex-start;justify-content:center;gap:26px;flex:0 0 auto;padding:6px 0 4px}
+.round-act{display:flex;flex-direction:column;align-items:center;gap:6px;width:70px}
+.round-act .circle{
+  width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  transition:transform .14s ease,box-shadow .14s ease;
+}
+.round-act .circle svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.round-act:active .circle{transform:scale(.92)}
+.round-act span{font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.round-act.del .circle{background:var(--coral);box-shadow:0 10px 22px rgba(236,83,80,.3)}
+.round-act.keep .circle{background:var(--blue);box-shadow:0 10px 22px rgba(45,109,246,.3)}
+.round-act.share .circle{background:var(--green);box-shadow:0 10px 22px rgba(31,169,127,.3)}
+.undo-row{display:flex;justify-content:center;flex:0 0 auto;padding-top:6px}
+.undo-btn{
+  display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 18px;border-radius:14px;
+  background:var(--surface);box-shadow:var(--sh);font-size:13.5px;font-weight:600;color:var(--ink-2);
+}
+.undo-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.undo-btn[disabled]{opacity:.4;box-shadow:none}
+.swipe-hint{text-align:center;font-size:11.5px;color:#A9B3C1;margin:0;padding-top:8px;letter-spacing:.02em}
+
+/* ---------- empty ---------- */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:0 12px}
+.empty .ic{width:78px;height:78px;border-radius:26px;background:#fff;box-shadow:var(--sh);display:grid;place-items:center}
+.empty .ic svg{width:32px;height:32px;stroke:var(--blue);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.empty h2{font-size:17px;margin:0;letter-spacing:-.01em}
+.empty p{font-size:13px;line-height:1.7;color:var(--muted);margin:0;max-width:270px}
+.empty .btn{max-width:240px}
+
+/* ---------- buttons ---------- */
+.btn{
+  height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:15px;font-weight:700;letter-spacing:-.01em;transition:transform .14s ease,opacity .14s ease;
+  padding:0 18px;width:100%;
+}
+.btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn:active{transform:scale(.985)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 12px 26px rgba(45,109,246,.3)}
+.btn-primary:active{background:var(--blue-press)}
+.btn-green{background:var(--green);color:#fff;box-shadow:0 12px 26px rgba(31,169,127,.28)}
+.btn-ghost{background:var(--surface);color:var(--ink-2);box-shadow:var(--sh);border:1px solid var(--line)}
+.btn-outline{background:transparent;color:var(--coral);border:1.5px solid rgba(236,83,80,.34);box-shadow:none}
+.btn[disabled]{opacity:.4;box-shadow:none}
+.btn-sm{height:44px;font-size:14px;border-radius:14px;width:auto}
+
+/* ---------- list / settings ---------- */
+.section-label{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin:22px 4px 8px;text-transform:uppercase}
+.group{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:15px 16px;width:100%;text-align:left;min-height:56px}
+#screen-settings .group{flex:none;display:grid;grid-auto-rows:minmax(64px,1fr)}
+#screen-settings .row{padding-block:9px;min-height:64px;box-sizing:border-box}
+#screen-settings .rv{white-space:nowrap;font-variant-numeric:tabular-nums}
+.row + .row{border-top:1px solid var(--line)}
+.row .rk{font-size:14.5px;font-weight:600}
+.row .rv{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.row .rv svg{width:16px;height:16px;stroke:#B9C2CF;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row .sub2{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px}
+.row svg.ric{width:20px;height:20px;stroke:var(--ink-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #D3DAE6;display:grid;place-items:center;flex:0 0 auto}
+.radio.on{border-color:var(--blue);background:var(--blue)}
+.radio.on::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+
+/* ---------- trash grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;padding:2px 0 4px}
+.tile{position:relative;border-radius:var(--r-md);overflow:hidden;background:#E9EDF5;aspect-ratio:1/1;box-shadow:0 4px 12px rgba(28,42,57,.06)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .restore{
+  position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:11px;
+  background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.16)
+}
+.tile .restore svg{width:17px;height:17px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile .age{position:absolute;left:8px;top:8px;font-size:10px;font-weight:600;color:#fff;background:rgba(16,22,32,.5);padding:3px 7px;border-radius:6px;backdrop-filter:blur(6px)}
+.pick{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.92);border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.pick.on{background:var(--blue);border-color:var(--blue)}
+.pick svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pick.on svg{opacity:1}
+.tile.sel{box-shadow:0 0 0 3px var(--blue),0 6px 16px rgba(45,109,246,.24)}
+.status-chip{
+  position:absolute;right:7px;top:7px;font-size:9.5px;font-weight:700;padding:3px 6px;border-radius:6px;
+  background:rgba(255,255,255,.94);color:var(--ink-2)
+}
+.status-chip.processing{background:#FFF4E2;color:#B87A15}
+
+/* ---------- sheets / modal ---------- */
+.scrim{position:absolute;inset:0;background:rgba(16,22,32,.4);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s;z-index:60;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.scrim.show{opacity:1;visibility:visible}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:61;background:var(--bg);
+  border-radius:26px 26px 0 0;padding:10px 20px calc(var(--safe-b) + 18px);
+  transform:translateY(103%);transition:transform .3s cubic-bezier(.22,.8,.3,1);
+  max-height:88%;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(16,22,32,.18)
+}
+.sheet.show{transform:none}
+.sheet-handle{width:38px;height:4px;border-radius:99px;background:#D6DDE9;margin:2px auto 14px;flex:0 0 auto}
+.sheet h3{font-size:17px;margin:0 0 6px;letter-spacing:-.01em}
+.sheet p{margin:0 0 16px;font-size:13px;line-height:1.68;color:var(--muted)}
+.sheet .btn + .btn{margin-top:8px}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0}
+
+/* ---------- AI ---------- */
+.ai-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto}
+.ai-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;margin:0 -4px;padding-left:4px;padding-right:4px}
+.field-label{display:flex;align-items:baseline;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink-2);margin:20px 2px 8px}
+.field-label .n{width:18px;height:18px;border-radius:6px;background:#E7EDF9;color:#5C7799;display:grid;place-items:center;font-size:10.5px;font-weight:800;flex:0 0 auto}
+.field-label span.hint{font-weight:500;color:#A9B3C1;font-size:11px;margin-left:auto}
+.select-wrap{position:relative}
+.select-wrap select{
+  -webkit-appearance:none;appearance:none;width:100%;height:52px;border-radius:16px;border:1px solid var(--line);
+  background:var(--surface);padding:0 44px 0 16px;font-size:14.5px;font-weight:600;box-shadow:var(--sh);
+}
+.select-wrap::after{
+  content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #8C99AA;border-bottom:2px solid #8C99AA;
+  transform:translateY(-70%) rotate(45deg);pointer-events:none
+}
+.prompt-note{margin:8px 2px 0;font-size:11.5px;line-height:1.6;color:var(--muted)}
+.thumb-strip{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch}
+.thumb-strip .t{position:relative;flex:0 0 auto;width:74px;height:74px;border-radius:14px;overflow:hidden;background:#E9EDF5;box-shadow:0 3px 10px rgba(28,42,57,.08)}
+.thumb-strip .t img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb-strip .t .rm{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:7px;background:rgba(16,22,32,.62);display:grid;place-items:center}
+.thumb-strip .t .rm svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
+.result-card{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh);padding:18px;margin-top:16px;border:1px solid var(--line)}
+.result-card .rk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.result-card .rk .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.result-card p{font-size:12px;line-height:1.65;color:var(--muted);margin:8px 0 14px}
+.link-row{display:flex;gap:8px}
+.link-pill{flex:1;height:44px;border-radius:13px;background:#F5F7FC;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2);border:1px solid var(--line)}
+.link-pill svg{width:15px;height:15px;stroke:var(--ink-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.disclose{display:flex;gap:8px;align-items:flex-start;margin-top:14px;padding:12px;border-radius:14px;background:#F0F3F9;font-size:11.5px;line-height:1.6;color:#6C7A8C}
+.disclose svg{width:15px;height:15px;stroke:#8C99AA;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;margin-top:1px}
+
+/* ---------- toast ---------- */
+.toast-wrap{position:absolute;left:0;right:0;bottom:calc(var(--safe-b) + 18px);display:flex;justify-content:center;z-index:90;pointer-events:none;padding:0 20px}
+.toast{
+  max-width:100%;background:rgba(20,27,38,.94);color:#fff;font-size:13px;font-weight:600;line-height:1.5;
+  padding:12px 16px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.24);
+  opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;display:flex;align-items:center;gap:8px
+}
+.toast.show{opacity:1;transform:none}
+.toast svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+
+/* ---------- library / detail ---------- */
+.chips{display:flex;gap:7px;margin:12px 0 2px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;height:34px;padding:0 13px;border-radius:11px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:#6C7A8C;box-shadow:0 2px 6px rgba(28,42,57,.04)}
+.chip .c{opacity:.55;margin-left:5px;font-variant-numeric:tabular-nums}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 6px 14px rgba(28,42,57,.18)}
+.grid.three{grid-template-columns:repeat(3,1fr);gap:8px}
+.status-chip.unsorted{background:rgba(255,255,255,.92);color:#7B8794}
+.status-chip.done{background:rgba(224,246,238,.96);color:#158A66}
+.detail-thumb{width:100%;height:32vh;min-height:170px;border-radius:18px;background:#0F141B;overflow:hidden;display:grid;place-items:center}
+.detail-thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.seg{display:flex;gap:5px;background:#E9EEF7;padding:4px;border-radius:14px}
+.seg button{flex:1;height:40px;border-radius:11px;font-size:12.5px;font-weight:600;color:#6C7A8C;transition:background .15s ease,color .15s ease}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(28,42,57,.1)}
+
+/* ---------- misc ---------- */
+.help-step{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.help-step:first-child{border-top:0}
+.help-step .n{width:26px;height:26px;border-radius:9px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:12px;font-weight:800;flex:0 0 auto}
+.help-step b{display:block;font-size:13.5px;margin-bottom:3px}
+.help-step span{font-size:12px;line-height:1.6;color:var(--muted)}
+.cap-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px;padding:0 4px}
+
+/* ---------- tab bar (下部メニュー) ---------- */
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:30;
+  display:none;grid-template-columns:repeat(4,1fr);gap:2px;
+  padding:6px 10px calc(var(--safe-b) + 6px);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(28,42,57,.06);
+}
+.tabbar.show{display:grid}
+.tabbar button{
+  height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border-radius:12px;font-size:10px;font-weight:700;color:var(--muted);
+  transition:color .15s ease,background .15s ease;
+}
+.tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--blue)}
+.tabbar button:active{background:#F2F5FB}
+/* タブバーがある画面は下に余白を確保 */
+.screen.with-tab{padding-bottom:calc(var(--safe-b) + 16px + 74px)}
+.screen.with-tab .home-body{padding-bottom:0}
+/* カメラ画面は全画面なので、操作系をタブバーの上に逃がす */
+.screen.camera.with-tab .cam-bottom{bottom:calc(var(--safe-b) + 62px);padding-bottom:10px}
+.screen.camera.with-tab .cam-corner.bl,.screen.camera.with-tab .cam-corner.br{bottom:270px}
+.tabbar.on-camera{background:rgba(10,14,20,.92);border-top-color:rgba(255,255,255,.12)}
+.tabbar.on-camera button{color:rgba(255,255,255,.5)}
+.tabbar.on-camera button.on{color:#7FB0FF}
+.tabbar.on-camera button:active{background:rgba(255,255,255,.08)}
+
+/* ---------- photo viewer (拡大・回転・保存) ---------- */
+.viewer{
+  position:absolute;inset:0;z-index:50;background:#0A0D12;
+  display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s;
+}
+.viewer.show{opacity:1;visibility:visible}
+.viewer-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(var(--safe-t) + 10px) 14px 6px;flex:0 0 auto;
+}
+.viewer-top .vbtn{
+  height:38px;padding:0 13px;border-radius:12px;background:rgba(255,255,255,.12);
+  color:#fff;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid rgba(255,255,255,.14);
+}
+.viewer-top .vbtn svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.viewer-meta{color:rgba(255,255,255,.5);font-size:11.5px;font-variant-numeric:tabular-nums}
+.viewer-stage{
+  flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;
+  display:grid;place-items:center;padding:6px;
+}
+.viewer-stage img{
+  max-width:100%;max-height:100%;display:block;
+  transform-origin:center center;will-change:transform;
+  -webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+}
+.viewer-note{
+  position:absolute;left:0;right:0;bottom:8px;text-align:center;
+  color:rgba(255,255,255,.45);font-size:11px;pointer-events:none;
+}
+.viewer-bottom{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:10px 14px calc(var(--safe-b) + 14px);
+  background:linear-gradient(to top,rgba(6,9,14,.92),rgba(6,9,14,0));
+}
+.viewer-bottom .vbtn{
+  height:52px;min-width:62px;padding:0 14px;border-radius:16px;
+  background:rgba(255,255,255,.12);color:#fff;font-size:11.5px;font-weight:700;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:1px solid rgba(255,255,255,.14);
+}
+.viewer-bottom .vbtn svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.viewer-bottom .vbtn.primary{
+  background:var(--green);border-color:var(--green);min-width:86px;
+  box-shadow:0 10px 22px rgba(31,169,127,.34);
+}
+.viewer-bottom .vbtn:disabled{opacity:.45}
+
+/* ---------- prompt preview ---------- */
+.prompt-preview{
+  margin:10px 0 0;padding:14px;border-radius:16px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh);
+  font-size:12px;line-height:1.72;color:var(--ink-2);
+  white-space:pre-wrap;word-break:break-word;
+  max-height:32vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.prompt-preview-label{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:700;color:var(--muted);margin:12px 2px 0;letter-spacing:.04em;
+}
+
+/* ---------- location row ---------- */
+a.row{text-decoration:none;color:inherit}
+.row .rk{min-width:0}
+.loc-sub{display:block;font-size:11.5px;color:var(--muted);font-weight:500;margin-top:2px;line-height:1.5}
+.loc-sub.loading{color:#A9B3C1}
+.loc-btn{
+  display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px;margin:10px 0 0;
+  border-radius:11px;background:#F5F7FC;border:1px solid var(--line);
+  font-size:12px;font-weight:600;color:var(--ink-2);
+}
+.loc-btn svg{width:14px;height:14px;stroke:var(--ink-2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.loc-btn[disabled]{opacity:.55}
+
+/* ---------- help screen ---------- */
+.help-card{
+  background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh);
+  padding:16px 18px;margin-top:12px;border:1px solid rgba(231,235,243,.9);
+}
+.help-card h2{
+  font-size:14.5px;margin:0 0 8px;letter-spacing:-.01em;
+  display:flex;align-items:center;gap:9px;
+}
+.help-card h2 .n{
+  width:22px;height:22px;border-radius:8px;background:var(--blue-soft);color:var(--blue);
+  display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 auto;
+}
+.help-card p{font-size:12.5px;line-height:1.72;color:var(--ink-2);margin:0 0 8px}
+.help-card p:last-child{margin-bottom:0}
+.help-card ul{margin:0 0 8px;padding-left:19px;font-size:12.5px;line-height:1.72;color:var(--ink-2)}
+.help-card ul:last-child{margin-bottom:0}
+.help-card li{margin:4px 0}
+.help-card b{color:var(--ink);font-weight:700}
+.help-card .warn{
+  background:#FFF7E8;border-radius:12px;padding:10px 12px;margin-top:10px;
+  font-size:11.5px;line-height:1.65;color:#8A6418;
+}
+
+/* 下の操作ボタンと同じ絵柄をドラッグ中の写真に重ねる */
+#card-current .stamp{top:50%;left:50%;bottom:auto;right:auto;transform:translate(-50%,-50%);width:94px;height:94px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border:3px solid white;box-shadow:0 5px 20px #0004;color:white;pointer-events:none}
+#card-current .stamp svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#card-current .stamp.del{background:var(--coral)} #card-current .stamp.keep{background:var(--blue)} #card-current .stamp.share{background:var(--green)}
+.sort-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;gap:2px}.round-act{max-width:100%}
+.round-act.later .circle,#card-current .stamp.later{background:#9456b7}.later-chip{position:absolute;bottom:7px;left:7px;background:#593373;color:white;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:600}
+#lib-filter{flex-wrap:wrap;gap:5px} #lib-filter .chip{padding:0 9px} #lib-filter .c{margin-left:4px}
+.library-labels{position:absolute;top:5px;right:5px;left:5px;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:3px;pointer-events:none}.library-labels span{background:rgba(255,255,255,.94);color:var(--ink-2);padding:3px 5px;border-radius:6px;font-size:9.5px;font-weight:700}
+/* ---------- update bar ---------- */
+.upd-bar{
+  position:absolute;left:10px;right:10px;top:calc(var(--safe-t) + 10px);z-index:95;
+  display:flex;align-items:center;gap:10px;
+  background:#1C2A39;color:#fff;border-radius:14px;padding:11px 12px 11px 15px;
+  box-shadow:0 12px 30px rgba(16,22,32,.3);font-size:12.5px;font-weight:600;
+}
+.upd-bar span{flex:1;min-width:0}
+.upd-bar button{
+  flex:0 0 auto;height:34px;padding:0 14px;border-radius:10px;
+  background:#fff;color:#1C2A39;font-size:12.5px;font-weight:700;
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== HOME ========== -->
+  <section class="screen with-tab" id="screen-home">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.2a2 2 0 0 0 1.7-.95l.5-.85A1.7 1.7 0 0 1 10.4 3.4h3.2a1.7 1.7 0 0 1 1.45.8l.5.85A2 2 0 0 0 17.3 6h1.2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-8Z"/><circle cx="12" cy="12.2" r="3.4"/></svg></span>
+        <span>フォリオ</span>
+      </div>
+      <button class="icon-btn" id="home-help" aria-label="ヘルプ">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.3"/><path d="M12 16.6v.2"/></svg>
+      </button>
+    </header>
+
+    <div class="home-body">
+      <div class="stack-wrap">
+        <button class="shoot-card" id="btn-shoot">
+          <span class="shoot-inner">
+            <span class="medallion"><svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.2a2 2 0 0 0 1.7-.95l.5-.85A1.7 1.7 0 0 1 10.4 3.4h3.2a1.7 1.7 0 0 1 1.45.8l.5.85A2 2 0 0 0 17.3 6h1.2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-8Z"/><circle cx="12" cy="12.2" r="3.4"/></svg></span>
+            <span class="shoot-copy"><strong>写真を撮る</strong><em>新しい写真を撮影する</em></span>
+            <span class="arrow-chip"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+          </span>
+        </button>
+
+        <button class="action-card" id="btn-sort">
+          <span class="medallion"><svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="13" height="13" rx="3"/><path d="M7 4.6h9.6a3 3 0 0 1 3 3V17"/><path d="M7 12h6M7 15.4h4"/></svg></span>
+          <span class="action-copy"><strong>仕分ける</strong><em>撮影済みの写真を仕分ける</em></span>
+          <span class="badge zero" id="badge-unsorted">0</span>
+        </button>
+
+        <button class="pill-row" data-nav="ai">
+          <svg viewBox="0 0 24 24"><path d="M12 3.6l1.7 4.3 4.3 1.7-4.3 1.7L12 15.6l-1.7-4.3L6 9.6l4.3-1.7L12 3.6Z"/><path d="M18.2 15.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></svg>
+          共有する
+          <span class="tail" id="ai-tail">写真を選ぶ</span>
+        </button>
+
+        <button class="pill-row" data-nav="library">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+          写真一覧
+          <span class="tail" id="lib-tail">0 枚</span>
+        </button>
+
+        <button class="pill-row" data-nav="trash">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.4A1.4 1.4 0 0 1 10.9 4h2.2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6 7l.9 12A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.9L18 7"/></svg>
+          ゴミ箱
+          <span class="tail" id="trash-tail">0 / 20</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="foot-note">写真はこの端末の中にだけ保存されます</p>
+  </section>
+
+  <!-- ========== CAMERA ========== -->
+  <section class="screen camera with-tab" id="screen-camera">
+    <div class="cam-stage">
+      <video id="cam-video" playsinline autoplay muted></video>
+      <div class="cam-frame">
+        <span class="cam-corner tl"></span><span class="cam-corner tr"></span>
+        <span class="cam-corner bl"></span><span class="cam-corner br"></span>
+      </div>
+      <div class="flash" id="cam-flash"></div>
+    </div>
+    <div class="cam-top">
+      <button class="cam-close" id="cam-close" aria-label="撮影を終了">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="cam-count" id="cam-count">撮影済み <b>0</b> 枚</div>
+    </div>
+    <div class="cam-bottom">
+      <p class="cam-hint" id="cam-hint">書類やメモが枠いっぱいに入るように撮影</p>
+      <div class="shutter-row">
+        <button class="thumb-slot" id="cam-thumb" aria-label="直前の写真を大きく確認する"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><circle cx="9" cy="10" r="1.4"/><path d="M4.5 16.5l4.6-4.2 3.2 2.9 2.6-2.3 4.6 3.6"/></svg></button>
+        <button class="shutter" id="btn-capture" aria-label="撮影する"><i></i></button>
+        <button class="flip-btn" id="btn-flip" aria-label="カメラを切り替える">
+          <svg viewBox="0 0 24 24"><path d="M4 9.5A7.6 7.6 0 0 1 17.8 7"/><path d="M17.6 4.2v3.4h-3.4"/><path d="M20 14.5A7.6 7.6 0 0 1 6.2 17"/><path d="M6.4 19.8v-3.4h3.4"/></svg>
+        </button>
+      </div>
+      <button class="cam-cta" id="btn-cam-sort" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="13" height="13" rx="3"/><path d="M7 4.6h9.6a3 3 0 0 1 3 3V17"/></svg>
+        撮影済みの写真を仕分ける
+      </button>
+    </div>
+
+    <div class="cam-error" id="cam-error">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.2a2 2 0 0 0 1.7-.95l.5-.85A1.7 1.7 0 0 1 10.4 3.4h3.2a1.7 1.7 0 0 1 1.45.8l.5.85A2 2 0 0 0 17.3 6h1.2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-8Z"/><path d="M4 4l16 16"/></svg></div>
+      <h2>カメラを起動できません</h2>
+      <p id="cam-error-msg">カメラの利用が許可されていないか、この環境ではカメラを使えません。端末の写真から選ぶ方法でも続けられます。</p>
+      <button class="btn btn-ghost" id="btn-pick-file" style="max-width:260px">
+        <svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z"/><circle cx="9" cy="10.4" r="1.4"/><path d="M5 16l4.7-4.2 3.2 2.9 2.6-2.3 3.5 3.1"/></svg>
+        写真から選ぶ
+      </button>
+      <button class="cam-close" id="cam-error-back" style="position:absolute;top:calc(var(--safe-t) + 12px);left:16px;background:rgba(255,255,255,.12)">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========== SORT ========== -->
+  <section class="screen" id="screen-sort">
+    <header class="sort-head">
+      <button class="back-btn" id="sort-back">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        ホーム
+      </button>
+      <div class="progress-text" id="sort-progress">残り <b>0</b> 枚</div>
+    </header>
+    <div class="progress-bar"><i id="sort-bar"></i></div>
+
+    <div class="deck" id="deck">
+      <article class="card" id="card-current">
+        <img id="card-img" alt="仕分けする写真">
+        <span class="stamp del"></span>
+        <span class="stamp keep"></span>
+        <span class="stamp share"></span><span class="stamp later"></span>
+        <span class="card-meta" id="card-meta"></span>
+      </article>
+    </div>
+
+    <div class="sort-actions">
+      <button class="round-act del" data-act="delete">
+        <span class="circle"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.4A1.4 1.4 0 0 1 10.9 4h2.2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6 7l.9 12A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.9L18 7"/></svg></span>
+        <span>削除</span>
+      </button>
+      <button class="round-act keep" data-act="keep">
+        <span class="circle"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+        <span>保持</span>
+      </button>
+      <button class="round-act share" data-act="share">
+        <span class="circle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M5 12v8h14v-8"/></svg></span>
+        <span>即時共有</span>
+      </button>
+      <button class="round-act later" data-act="later"><span class="circle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></span><span>後で共有</span></button>
+    </div>
+
+    <div class="undo-row">
+      <button class="undo-btn" id="btn-undo" disabled>
+        <svg viewBox="0 0 24 24"><path d="M9 8H5V4"/><path d="M5.2 8.2A8 8 0 1 1 4 14"/></svg>
+        直前の操作を取り消す
+      </button>
+    </div>
+    <p class="swipe-hint">左で削除、右で保持、上で即時共有、下で後で共有／タップで写真の情報</p>
+  </section>
+
+  <!-- ========== TRASH ========== -->
+  <section class="screen" id="screen-trash">
+    <header class="topbar" style="margin-bottom:6px">
+      <button class="back-btn" id="trash-back">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        ホーム
+      </button>
+      <div class="progress-text" id="trash-count">0 / 20</div>
+    </header>
+    <h1 class="tagline" style="font-size:22px;margin:6px 0 4px">ゴミ箱</h1>
+    <p class="sub" style="margin-bottom:6px">削除した写真は20枚までここに残ります。<br>復元するか、空にすると完全に削除されます。</p>
+    <div class="screen-fill" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:6px -4px 0;padding:0 4px">
+      <div class="grid" id="trash-grid"></div>
+      <div class="empty" id="trash-empty" style="display:none;padding:40px 0">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.4A1.4 1.4 0 0 1 10.9 4h2.2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6 7l.9 12A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.9L18 7"/></svg></div>
+        <h2>ゴミ箱は空です</h2>
+        <p>仕分け画面で「削除」にした写真がここに移動します。</p>
+      </div>
+    </div>
+    <div style="flex:0 0 auto;padding-top:12px">
+      <button class="btn btn-outline" id="btn-empty-trash" disabled>
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.4A1.4 1.4 0 0 1 10.9 4h2.2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6 7l.9 12A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.9L18 7"/></svg>
+        ゴミ箱を空にする
+      </button>
+    </div>
+  </section>
+
+  <!-- ========== LIBRARY ========== -->
+  <section class="screen with-tab" id="screen-library">
+    <header class="topbar" style="margin-bottom:2px">
+      <button class="back-btn" data-nav="home">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        ホーム
+      </button>
+      <div class="progress-text" id="lib-total">0 枚</div>
+    </header>
+    <h1 class="tagline" style="font-size:22px;margin:8px 0 3px">写真一覧</h1>
+    <p class="sub">仕分けや共有の記録で写真を絞り込めます。</p>
+    <div class="chips" id="lib-filter"></div>
+    <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:4px -4px 0;padding:0 4px">
+      <div class="grid three" id="lib-grid"></div>
+      <div class="empty" id="lib-empty" style="display:none;padding:40px 0">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><circle cx="9" cy="10" r="1.4"/><path d="M4.5 16.5l4.6-4.2 3.2 2.9 2.6-2.3 4.6 3.6"/></svg></div>
+        <h2>写真がありません</h2>
+        <p>ホームの「写真を撮る」から撮影してください。</p>
+      </div>
+    </div>
+    <div style="flex:0 0 auto;padding-top:10px">
+      <button class="btn btn-primary" id="lib-start">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+        <span id="lib-start-label">仕分けを始める</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========== AI SHARE ========== -->
+  <section class="screen" id="screen-ai">
+    <header class="topbar" style="margin-bottom:4px">
+      <button class="back-btn" id="ai-back">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        <span id="ai-back-label">ホーム</span>
+      </button>
+      <button class="icon-btn" id="ai-clear" aria-label="選択を解除" style="visibility:hidden">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <h1 class="tagline" style="font-size:22px;margin:6px 0 10px" id="ai-title">共有する</h1>
+
+    <div class="ai-body" id="ai-body">
+      <div id="ai-picker">
+        <p class="sub" id="ai-picker-sub">共有する写真を選んでください。</p>
+        <button class="chip" style="margin-top:8px" hidden id="select-later"></button>
+        <div class="grid" id="ai-grid" style="margin-top:12px"></div>
+        <div class="empty" id="ai-empty" style="display:none;padding:34px 0">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3.6l1.7 4.3 4.3 1.7-4.3 1.7L12 15.6l-1.7-4.3L6 9.6l4.3-1.7L12 3.6Z"/><path d="M18.2 15.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/></svg></div>
+          <h2>共有できる写真がありません</h2>
+          <p>まず写真を撮影してください。</p>
+        </div>
+      </div>
+
+      <div id="ai-compose" style="display:none">
+        <div class="thumb-strip" id="ai-thumbs"></div>
+
+        <p class="sub">「共有する」を押して、端末の共有メニューから送り先を選んでください。</p>
+        <label class="row"><input type="checkbox" id="with-prompt"> AI用プロンプトを添える</label>
+        <div id="prompt-fields" hidden>
+        <div class="field-label">プロンプトを選択</div>
+        <div class="select-wrap">
+          <select id="ai-prompt">
+            <option value="calendar">カレンダーに登録する</option>
+            <option value="transcribe">要約する</option>
+          </select>
+        </div>
+        <p class="prompt-note" id="ai-prompt-note"></p>
+        <div class="prompt-preview-label">
+          <span>AIに渡すプロンプト</span>
+          <span id="ai-prompt-count" style="font-weight:500;letter-spacing:0"></span>
+        </div>
+        <pre class="prompt-preview" id="ai-prompt-preview"></pre>
+        </div>
+
+        <p id="ai-result" role="status" class="prompt-note" style="display:none"></p>
+
+        <div class="disclose" style="margin-top:18px">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+          <span>共有を押したときだけ、選んだ写真（プロンプトは指定した場合のみ）が共有先アプリに渡ります。それ以外で写真が端末外に出ることはありません。</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:0 0 auto;padding-top:10px" id="ai-actions">
+      <button class="btn btn-primary" id="btn-ai-share">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>
+        <span id="btn-ai-share-label">写真を選ぶ</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btn-ai-copy" style="width:100%;margin-top:8px;display:none">
+        <svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 5.5A2 2 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7c0 .9.6 1.7 1.5 1.9"/></svg>
+        プロンプトをコピー
+      </button>
+      <div class="link-row" id="ai-links" style="margin-top:8px;display:none">
+        <a class="link-pill" href="https://chat.openai.com/" target="_blank" rel="noopener">ChatGPTを開く</a>
+        <a class="link-pill" href="https://gemini.google.com/" target="_blank" rel="noopener">Geminiを開く</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HELP ========== -->
+  <section class="screen scroll" id="screen-help">
+    <header class="topbar" style="margin-bottom:10px">
+      <button class="back-btn" data-nav="home">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        ホーム
+      </button>
+    </header>
+    <h1 class="tagline" style="font-size:22px;margin:8px 0 2px">使い方とヘルプ</h1>
+    <p class="sub">困ったときはここを見てください。</p>
+
+    <div class="help-card">
+      <h2><span class="n">1</span>基本的な流れ</h2>
+      <p><b>撮る → 仕分ける → 共有する</b> の3ステップです。</p>
+      <ul>
+        <li><b>写真を撮る</b>: 続けて何枚でも撮れます。右下の小さい写真をタップすると、撮った写真を大きく確認できます。</li>
+        <li><b>仕分ける</b>: 1枚ずつ見て、左スワイプで削除、右で保持、上で即時共有、下で後で共有。ボタンでも同じ操作ができます。</li>
+        <li><b>共有する</b>: 写真を選び、端末の共有メニューで送り先を選びます。共有履歴は写真一覧の「共有済み」で確認できます。</li>
+      </ul>
+    </div>
+
+    <div class="help-card">
+      <h2><span class="n">2</span>写真の向きを直したい</h2>
+      <p>撮影画面の右下の小さい写真、または写真一覧の写真をタップすると大きく開きます。</p>
+      <ul>
+        <li>2本指で広げると拡大、ダブルタップで元の大きさに戻ります（ブレの確認に便利です）。</li>
+        <li><b>左回転／右回転</b>で向きを直し、<b>向きを保存</b>を押すとその向きで保存されます。</li>
+        <li>保存していない回転は、閉じると元に戻ります。</li>
+      </ul>
+    </div>
+
+    <div class="help-card">
+      <h2><span class="n">3</span>Gemini に渡したい</h2>
+      <p>Gemini は iOS の共有シートに画像の受け口として出てこないことがあります（アプリ側の対応によります）。その場合は次の順番で渡してください。</p>
+      <ul>
+        <li>「共有する」で写真を選んで「次へ」を押し、必要なら「AI用プロンプトを添える」をオンにします。</li>
+        <li><b>プロンプトをコピー</b>を押します（プロンプトを使う場合）。</li>
+        <li>共有シートで<b>「画像を保存」</b>を選び、写真アプリに入れます。</li>
+        <li>Gemini アプリを開き、写真を添付して、コピーしたプロンプトを貼り付けます。</li>
+      </ul>
+      <div class="warn">Gemini へ画像を直接送り込む仕組みは、アプリ側が公開していないため作れません。上の手順が一番確実です。</div>
+    </div>
+
+    <div class="help-card">
+      <h2><span class="n">4</span>写真はどこに保存されますか</h2>
+      <p>写真は<b>この端末のブラウザの中（IndexedDB）</b>にだけ保存されます。サーバーには送られません。</p>
+      <ul>
+        <li>「共有する」を押したときだけ、選んだ写真が共有先アプリに渡ります。</li>
+        <li>位置情報の「住所を調べる」を押したときだけ、その座標が地図サービスに送られます（写真は送りません）。</li>
+      </ul>
+      <div class="warn">Safari のデータ消去、空き容量不足、7日間ほど使わなかった場合に、保存した写真が消えることがあります。残したい写真は「共有する」から「画像を保存」を選び、写真アプリで確認してください。</div>
+    </div>
+
+    <div class="help-card">
+      <h2><span class="n">5</span>ブックマーク・ホーム画面に追加</h2>
+      <p><b>ブックマーク</b>はサイトへの「入口」です。消しても写真データは消えません。</p>
+      <p><b>ホーム画面に追加</b>したアイコンの保存領域が、元のブラウザと共有されるかは<b>端末・OS・ブラウザの組み合わせで異なります</b>。アプリ側からは判別できません。</p>
+      <ul>
+        <li>同じ写真が両方に出るなら共有されています。片方だけなら別々です。</li>
+        <li><b>どちらか分からないうちは、アイコンを削除しないでください。</b>そのアイコンだけの写真だと、消すと戻せません。</li>
+        <li>消す前に「共有する」から「画像を保存」を選び、写真アプリで確認してください。</li>
+        <li>更新が届かないときは、ブラウザで開いて最新版を確認してから、アイコンを追加し直してください。</li>
+      </ul>
+    </div>
+
+    <div class="help-card">
+      <h2><span class="n">6</span>困ったとき</h2>
+      <ul>
+        <li><b>カメラが開かない</b>: Safari の「設定 &gt; Safari &gt; カメラ」で許可してください。HTTPS のページでのみ動きます。</li>
+        <li><b>写真が保存されない</b>: 端末の空き容量を確認してください。</li>
+        <li><b>保存したのに古い画面が出る</b>: ページを下に引っ張って再読み込みしてください。</li>
+        <li><b>即時共有をやめたい</b>: 共有メニューを閉じてください。写真はゴミ箱に移りません。</li>
+      </ul>
+    </div>
+
+    <p class="foot-note" style="padding:20px 12px 8px">バージョンは設定画面で確認できます。</p>
+  </section>
+
+  <!-- ========== SETTINGS ========== -->
+  <section class="screen scroll with-tab" id="screen-settings">
+    <header class="topbar" style="margin-bottom:10px">
+      <button class="back-btn" data-nav="home">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+        ホーム
+      </button>
+    </header>
+    <h1 class="tagline" style="font-size:22px;margin:8px 0 2px">設定</h1>
+    <p class="sub">写真の保存状況とアプリの情報</p>
+
+    <div class="section-label">アプリの保存容量</div>
+    <div class="group">
+      <div class="row">
+        <span class="rk">保存中の写真<span class="sub2" id="cap-photos">0 枚</span></span>
+        <span class="rv" id="cap-size">0 MB</span>
+      </div>
+      <div class="row">
+        <span class="rk">アプリの使用量<span class="sub2" id="cap-quota-sub">ブラウザによる推定</span></span>
+        <span class="rv" id="cap-quota">—</span>
+      </div>
+    </div>
+
+    <div class="section-label">アプリについて</div>
+    <div class="group">
+      <div class="row"><span class="rk">バージョン</span><span class="rv" id="ver-num">0.6.3</span></div>
+      <button class="row" id="btn-check-update">
+        <svg class="ric" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.2V9h-4.8"/></svg>
+        <span class="rk">最新版を確認</span>
+        <span class="rv" id="upd-state" style="font-size:12px">?</span>
+      </button>
+      <button class="row" id="btn-help">
+        <svg class="ric" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.3"/><path d="M12 16.6v.2"/></svg>
+        <span class="rk">使い方を見る</span>
+        <span class="rv"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>
+      </button>
+    </div>
+
+    <p class="foot-note" style="padding:20px 12px 8px">写真はこの端末のブラウザ内（IndexedDB）に保存されます。<br>Safariのデータ消去や空き容量不足で失われることがあります。</p>
+  </section>
+
+  <!-- overlays -->
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ========== 下部タブメニュー ========== -->
+  <nav class="tabbar" id="tabbar" aria-label="メインメニュー">
+    <button data-tab="home" class="on">
+      <svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19v-8.5Z"/><path d="M9.5 20.6v-6.2h5v6.2"/></svg>
+      ホーム
+    </button>
+    <button data-tab="camera">
+      <svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.2a2 2 0 0 0 1.7-.95l.5-.85A1.7 1.7 0 0 1 10.4 3.4h3.2a1.7 1.7 0 0 1 1.45.8l.5.85A2 2 0 0 0 17.3 6h1.2A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-8Z"/><circle cx="12" cy="12.2" r="3.4"/></svg>
+      写真を撮る
+    </button>
+    <button data-tab="library">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+      写真一覧
+    </button>
+    <button data-tab="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a1.9 1.9 0 1 1-2.7 2.7l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.46V21a1.9 1.9 0 1 1-3.8 0v-.1a1.6 1.6 0 0 0-1.05-1.46 1.6 1.6 0 0 0-1.77.32l-.06.06a1.9 1.9 0 1 1-2.7-2.7l.06-.06A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.46-.97H3a1.9 1.9 0 1 1 0-3.8h.1A1.6 1.6 0 0 0 4.6 9.2a1.6 1.6 0 0 0-.32-1.77l-.06-.06a1.9 1.9 0 1 1 2.7-2.7l.06.06A1.6 1.6 0 0 0 8.75 5a1.6 1.6 0 0 0 .97-1.46V3a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 .97 1.46 1.6 1.6 0 0 0 1.77-.32l.06-.06a1.9 1.9 0 1 1 2.7 2.7l-.06.06A1.6 1.6 0 0 0 19.4 9v.1a1.6 1.6 0 0 0 1.46.97H21a1.9 1.9 0 1 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1.13Z"/></svg>
+      設定
+    </button>
+  </nav>
+
+  <!-- ========== 写真ビューア（拡大・回転・保存） ========== -->
+  <div class="viewer" id="viewer" role="dialog" aria-label="写真の拡大表示">
+    <div class="viewer-top">
+      <button class="vbtn" id="viewer-close" aria-label="閉じる">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        閉じる
+      </button>
+      <div class="viewer-meta" id="viewer-meta"></div>
+      <button class="vbtn" id="viewer-info">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></svg>
+        情報
+      </button>
+    </div>
+    <div class="viewer-stage" id="viewer-stage">
+      <img id="viewer-img" alt="写真を拡大表示">
+    </div>
+    <p class="viewer-note" id="viewer-note" style="position:static;padding:0 0 6px">ピンチで拡大 ／ ダブルタップで等倍に戻す</p>
+    <div class="viewer-bottom">
+      <button class="vbtn" id="viewer-rot-l" aria-label="左に回転">
+        <svg viewBox="0 0 24 24"><path d="M9 8H5V4"/><path d="M5.2 8.2A8 8 0 1 1 4 14"/></svg>
+        左回転
+      </button>
+      <button class="vbtn" id="viewer-rot-r" aria-label="右に回転">
+        <svg viewBox="0 0 24 24"><path d="M15 8h4V4"/><path d="M18.8 8.2A8 8 0 1 0 20 14"/></svg>
+        右回転
+      </button>
+      <button class="vbtn primary" id="viewer-save" disabled>
+        <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+        向きを保存
+      </button>
+    </div>
+  </div>
+
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* ============================================================
+   IndexedDB
+   ============================================================ */
+var DB_NAME='folio', STORE='photos', _db=null;
+function openDB(){
+  if(_db) return Promise.resolve(_db);
+  return new Promise(function(res,rej){
+    var req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=function(){
+      var db=req.result;
+      if(!db.objectStoreNames.contains(STORE)){
+        var s=db.createObjectStore(STORE,{keyPath:'id'});
+        s.createIndex('createdAt','createdAt');
+      }
+    };
+    req.onsuccess=function(){ _db=req.result; res(_db); };
+    req.onerror=function(){ rej(req.error); };
+    req.onblocked=function(){ rej(new Error('db_blocked')); };
+  });
+}
+function reqP(r){return new Promise(function(res,rej){r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});}
+function dbAll(){ return openDB().then(function(db){ return reqP(db.transaction(STORE,'readonly').objectStore(STORE).getAll()); }); }
+function dbPut(rec){ return openDB().then(function(db){ return reqP(db.transaction(STORE,'readwrite').objectStore(STORE).put(rec)); }); }
+function dbDel(id){ return openDB().then(function(db){ return reqP(db.transaction(STORE,'readwrite').objectStore(STORE).delete(id)); }); }
+
+/* ============================================================
+   State
+   ============================================================ */
+var S={
+  photos:[], urls:{}, screen:'home', prompt:'calendar', libFilter:'all',
+  cam:{stream:null,facing:'environment',count:0,ready:false,busy:false,lastId:null},
+  sort:{queue:[],i:0,decisions:[],busy:false,pending:false,ending:false},
+  sel:{}, aiMode:'pick', aiShared:null,
+  loc:null, locAsked:false
+};
+var TRASH_MAX=20;
+var screens={};
+
+/* ============================================================
+   util
+   ============================================================ */
+function uid(){
+  if(window.crypto&&crypto.randomUUID) return crypto.randomUUID();
+  return 'p_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);
+}
+function urlFor(p){
+  if(!S.urls[p.id]) S.urls[p.id]=URL.createObjectURL(p.blob);
+  return S.urls[p.id];
+}
+function revoke(id){ if(S.urls[id]){ try{URL.revokeObjectURL(S.urls[id])}catch(e){} delete S.urls[id]; } }
+function byId(id){ for(var i=0;i<S.photos.length;i++){ if(S.photos[i].id===id) return S.photos[i]; } return null; }
+function pad(n){ return n<10?'0'+n:''+n; }
+function fmtDate(ts){ var d=new Date(ts||Date.now()); return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function fmtSize(b){
+  if(!b) return '0 KB';
+  var units=['KB','MB','GB','TB'], i=0, value=b/1024;
+  while(value>=1024 && i<units.length-1){ value/=1024; i++; }
+  return (i===0?Math.max(1,Math.round(value)):Math.round(value*10)/10)+' '+units[i];
+}
+function fname(p){ var d=new Date(p.createdAt); return 'folio_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.jpg'; }
+function h(html){ var t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+
+/* toast */
+var toastTimer=null;
+function toast(msg,icon){
+  var w=$('#toast-wrap');
+  if(!w){ w=document.createElement('div'); w.id='toast-wrap'; w.className='toast-wrap'; $('#app').appendChild(w); }
+  w.innerHTML='<div class="toast">'+(icon||'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>')+'<span>'+ESC(msg)+'</span></div>';
+  function ESC(s){ return esc(s); }
+  requestAnimationFrame(function(){ w.firstChild.classList.add('show'); });
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ if(w.firstChild) w.firstChild.classList.remove('show'); },2400);
+}
+
+/* bottom sheet (promise based) */
+var sheetEl=null, sheetResolve=null;
+function closeSheet(v){
+  if(!sheetEl) return;
+  var el=sheetEl, res=sheetResolve;
+  sheetEl=null; sheetResolve=null;
+  el.classList.remove('show');
+  $('#scrim').classList.remove('show');
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },340);
+  if(res) res(v===undefined?null:v);
+}
+function sheet(title, bodyHTML, buttons, opts){
+  opts=opts||{};
+  return new Promise(function(resolve){
+    closeSheet(null);
+    var el=document.createElement('div');
+    el.className='sheet';
+    el.innerHTML='<div class="sheet-handle"></div>'+
+      (title?'<h3>'+title+'</h3>':'')+
+      '<div class="sheet-body">'+bodyHTML+'</div>';
+    var wrap=document.createElement('div');
+    wrap.style.cssText='flex:0 0 auto;padding-top:14px';
+    (buttons||[]).forEach(function(b){
+      var btn=document.createElement('button');
+      btn.className='btn '+(b.kind==='primary'?'btn-primary':b.kind==='green'?'btn-green':b.kind==='outline'?'btn-outline':'btn-ghost');
+      btn.innerHTML=b.label;
+      if(b.small) btn.classList.add('btn-sm');
+      btn.addEventListener('click',function(){ closeSheet(b.value); });
+      wrap.appendChild(btn);
+    });
+    el.appendChild(wrap);
+    $('#app').appendChild(el);
+    sheetEl=el; sheetResolve=resolve;
+    var scrim=$('#scrim');
+    scrim.classList.add('show');
+    scrim.onclick=function(){ if(opts.dismissible!==false) closeSheet(null); };
+    requestAnimationFrame(function(){ el.classList.add('show'); });
+  });
+}
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+function go(name, opts){
+  opts=opts||{};
+  Object.keys(screens).forEach(function(k){
+    screens[k].classList.toggle('is-active', k===name);
+  });
+  S.screen=name;
+  if(name!=='camera' && S.cam.stream) stopStream();
+  if(name==='home') renderHome();
+  if(name==='trash') renderTrash();
+  if(name==='library') renderLibrary();
+  if(name==='settings') renderCapacity();
+  if(name==='ai' && S.aiMode==='pick') renderPicker();
+  if(name==='camera') openCamera();
+  if(name==='sort' && opts.fresh) startSort();
+  renderTabbar();
+}
+
+/* 下部タブメニュー: ホーム/撮影/一覧/設定 の4画面だけに出す */
+var TAB_SCREENS={home:1,camera:1,library:1,settings:1};
+function renderTabbar(){
+  var bar=$('#tabbar'); if(!bar) return;
+  var show=!!TAB_SCREENS[S.screen];
+  bar.classList.toggle('show',show);
+  bar.classList.toggle('on-camera',S.screen==='camera');
+  $$('button[data-tab]',bar).forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-tab')===S.screen);
+  });
+}
+function back(){
+  if(S.screen==='sort'){ leaveSort(); return; }
+  if(S.screen==='ai'){
+    if(S.aiMode==='compose'){ S.aiMode='pick'; S.aiShared=null; renderPicker(); return; }
+    go('home'); return;
+  }
+  go('home');
+}
+
+/* ============================================================
+   Data ops
+   ============================================================ */
+function addPhoto(blob,w,h,loc){
+  var rec={id:uid(), blob:blob, createdAt:Date.now(), status:'unsorted', sharedAt:null, trashAt:null, width:w, height:h};
+  /* v0.4.0: 位置情報（あれば）。lat/lng は追加フィールドなので既存レコードに影響しない */
+  if(loc && loc.lat!=null && loc.lng!=null){ rec.lat=loc.lat; rec.lng=loc.lng; }
+  else { rec.lat=null; rec.lng=null; }
+  return dbPut(rec).then(function(){
+    S.photos.push(rec);
+    renderHome();
+    return rec;
+  });
+}
+function setStatus(p,status){
+  p.status=status;
+  return dbPut(p);
+}
+function moveToTrash(ids){
+  var now=Date.now();
+  var chain=Promise.resolve();
+  ids.forEach(function(id){
+    chain=chain.then(function(){
+      var p=byId(id); if(!p) return;
+      p.status='trash'; p.trashAt=now;
+      return dbPut(p);
+    });
+  });
+  return chain.then(trimTrash).then(function(){ return S.photos = S.photos.slice(); });
+}
+function trimTrash(){
+  var tr=S.photos.filter(function(p){return p.status==='trash';}).sort(function(a,b){
+    return (a.trashAt||0)-(b.trashAt||0) || (a.createdAt||0)-(b.createdAt||0);
+  });
+  var chain=Promise.resolve();
+  while(tr.length>TRASH_MAX){
+    (function(old){
+      chain=chain.then(function(){
+        return dbDel(old.id).then(function(){
+          revoke(old.id);
+          S.photos=S.photos.filter(function(x){return x.id!==old.id;});
+        });
+      });
+    })(tr.shift());
+  }
+  return chain;
+}
+function refresh(){
+  return dbAll().then(function(all){
+    all.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+    S.photos=all;
+    renderHome();
+    if(S.screen==='trash') renderTrash();
+    if(S.screen==='library') renderLibrary();
+    if(S.screen==='settings') renderCapacity();
+    if(S.screen==='ai' && S.aiMode==='pick') renderPicker();
+  }).catch(function(e){ console.error(e); toast('保存データを読み込めませんでした'); });
+}
+function unsortedList(){ return S.photos.filter(function(p){return p.status==='unsorted';}); }
+function trashList(){ return S.photos.filter(function(p){return p.status==='trash';}); }
+
+/* ============================================================
+   HOME
+   ============================================================ */
+function renderHome(){
+  var un=unsortedList().length, tr=trashList().length;
+  var pro=S.photos.filter(function(p){return p.status==='processing';}).length;
+  var sortable=un+pro;
+  var b=$('#badge-unsorted');
+  b.textContent=sortable;
+  b.classList.toggle('zero', sortable===0);
+  $('#trash-tail').textContent=tr+' / '+TRASH_MAX;
+  var lt=$('#lib-tail');
+  if(lt) lt.textContent=(S.photos.length-tr)+' 枚';
+  var tail=$('#ai-tail');
+  var shareable=S.photos.length-tr;
+  if(shareable) tail.textContent=shareable+' 枚から選ぶ';
+  else tail.textContent='写真を選ぶ';
+}
+$('#btn-shoot').addEventListener('click',function(){ S.cam.count=0; go('camera'); });
+$('#btn-sort').addEventListener('click',function(){ startSort(); });
+$$('[data-nav]').forEach(function(el){
+  el.addEventListener('click',function(){
+    var n=el.getAttribute('data-nav');
+    if(n==='ai'){ openSharePicker(); }
+    else if(n==='trash'){ go('trash'); }
+    else if(n==='library'){ go('library'); }
+    else if(n==='settings'){ go('settings'); }
+    else if(n==='help'){ go('help'); }
+    else go('home');
+  });
+});
+
+/* v0.4.0: 下部タブメニュー（ホーム／写真を撮る／写真一覧／設定） */
+$$('button[data-tab]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.getAttribute('data-tab');
+    if(t===S.screen) return;
+    if(t==='camera'){ S.cam.count=0; go('camera'); return; }
+    go(t);
+  });
+});
+
+/* v0.4.1: ホーム右上の「？」→ ヘルプ画面 */
+$('#home-help').addEventListener('click',function(){ go('help'); });
+
+/* ============================================================
+   CAMERA
+   ============================================================ */
+var video=$('#cam-video'), camError=$('#cam-error'), camErrMsg=$('#cam-error-msg');
+var captureBusy=false;
+
+function camErrText(err){
+  var insecure = !(location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1');
+  if(insecure) return 'カメラはHTTPSのページでのみ利用できます。公開URL（https://…）で開いてください。端末の写真から選ぶ方法でも続けられます。';
+  if(!err) return 'この環境ではカメラを使えません。端末の写真から選ぶ方法でも続けられます。';
+  if(err.name==='NotAllowedError'||err.name==='SecurityError') return 'カメラの利用が許可されていません。Safariの「設定 > Safari > カメラ」で許可するか、下の「写真から選ぶ」を使ってください。';
+  if(err.name==='NotFoundError'||err.name==='OverconstrainedError') return '利用できるカメラが見つかりませんでした。端末の写真から選ぶ方法でも続けられます。';
+  if(err.name==='NotReadableError') return 'カメラが他のアプリで使用中かもしれません。他のアプリを閉じてから、もう一度お試しください。';
+  return 'カメラを起動できませんでした（'+esc(err.name||'error')+'）。端末の写真から選ぶ方法でも続けられます。';
+}
+function openCamera(){
+  camError.classList.remove('show');
+  $('#cam-count').innerHTML='撮影済み <b>'+S.cam.count+'</b> 枚';
+  updateCamCta();
+  updateCamThumb();
+  ensureLocation();   /* 位置情報が使えるなら1回だけ許可を求める */
+  startStream();
+}
+function startStream(){
+  stopStream();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    S.cam.ready=false; camErrMsg.textContent=camErrText(null); camError.classList.add('show'); return Promise.resolve();
+  }
+  var constraints={ audio:false, video:{ facingMode:{ideal:S.cam.facing}, width:{ideal:1920}, height:{ideal:1440} } };
+  return navigator.mediaDevices.getUserMedia(constraints).then(function(stream){
+    S.cam.stream=stream; S.cam.ready=true;
+    video.srcObject=stream;
+    camError.classList.remove('show');
+    var p=video.play(); if(p&&p.catch) p.catch(function(){});
+  }).catch(function(err){
+    S.cam.ready=false;
+    camErrMsg.textContent=camErrText(err);
+    camError.classList.add('show');
+  });
+}
+function stopStream(){
+  if(S.cam.stream){ S.cam.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}}); S.cam.stream=null; }
+  S.cam.ready=false;
+  try{ video.pause(); }catch(e){}
+  video.srcObject=null;
+}
+function updateCamCta(){
+  var n=S.cam.count, btn=$('#btn-cam-sort');
+  btn.disabled = !(n>0 || unsortedList().length>0);
+  $('#cam-count').innerHTML='撮影済み <b>'+n+'</b> 枚';
+}
+/* v0.4.0: 直前サムネイルの描画（撮影直後・再入場の両方で使う） */
+function updateCamThumb(){
+  var th=$('#cam-thumb'); if(!th) return;
+  var p = S.cam.lastId ? byId(S.cam.lastId) : null;
+  if(p && p.status==='trash') p=null;      /* ゴミ箱へ移した写真は出さない */
+  if(!p) p=lastPhoto();
+  if(!p){ return; }
+  S.cam.lastId=p.id;
+  th.innerHTML='';
+  var im=document.createElement('img'); im.src=urlFor(p); im.alt='直前に撮った写真';
+  th.appendChild(im);
+}
+/* 直近の写真（ゴミ箱を除く） */
+function lastPhoto(){
+  var list=S.photos.filter(function(p){return p.status!=='trash';});
+  if(!list.length) return null;
+  list.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});
+  return list[list.length-1];
+}
+function flash(){
+  var f=$('#cam-flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+}
+function compressToBlob(source, sw, sh, maxSide, cb){
+  var max=maxSide||1600;
+  var scale=Math.min(1, max/Math.max(sw,sh));
+  var w=Math.max(1,Math.round(sw*scale)), hh=Math.max(1,Math.round(sh*scale));
+  var c=document.createElement('canvas'); c.width=w; c.height=hh;
+  var ctx=c.getContext('2d');
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,w,hh);
+  c.toBlob(function(blob){ cb(blob,w,hh); },'image/jpeg',0.86);
+}
+function capture(){
+  if(captureBusy || !S.cam.ready) return;
+  if(!video.videoWidth){ toast('カメラの準備中です。少し待ってください'); return; }
+  captureBusy=true;
+  compressToBlob(video, video.videoWidth, video.videoHeight, 1600, function(blob,w,hh){
+    if(!blob){ captureBusy=false; toast('撮影に失敗しました'); return; }
+    addPhoto(blob,w,hh,S.loc).then(function(rec){
+      S.cam.count++;
+      S.cam.lastId=rec.id;
+      updateCamCta();
+      updateCamThumb();
+      flash();
+      captureBusy=false;
+    }).catch(function(e){
+      captureBusy=false;
+      console.error(e);
+      toast('保存できませんでした。空き容量を確認してください');
+    });
+  });
+}
+$('#btn-capture').addEventListener('click',capture);
+$('#btn-flip').addEventListener('click',function(){
+  S.cam.facing = S.cam.facing==='environment' ? 'user' : 'environment';
+  startStream();
+});
+$('#cam-close').addEventListener('click',function(){ go('home'); });
+$('#cam-error-back').addEventListener('click',function(){ go('home'); });
+/* v0.4.0: 直前のサムネイルをタップ → 大きく確認（ピンチ拡大・回転・向き保存） */
+$('#cam-thumb').addEventListener('click',function(){
+  var p = S.cam.lastId ? byId(S.cam.lastId) : lastPhoto();
+  if(!p){ toast('まだ写真がありません'); return; }
+  openViewer(p,'camera');
+});
+$('#btn-cam-sort').addEventListener('click',function(){ startSort(); });
+
+/* file fallback */var fileInput=document.createElement('input');
+fileInput.type='file'; fileInput.accept='image/*'; fileInput.multiple=true;
+fileInput.setAttribute('capture','environment');
+fileInput.style.cssText='position:absolute;width:0;height:0;opacity:0;pointer-events:none';
+document.body.appendChild(fileInput);
+$('#btn-pick-file').addEventListener('click',function(){ fileInput.click(); });
+fileInput.addEventListener('change',function(){
+  var files=Array.prototype.slice.call(fileInput.files||[]);
+  if(!files.length) return;
+  var chain=Promise.resolve();
+  files.forEach(function(f){
+    chain=chain.then(function(){ return importFile(f); });
+  });
+  chain.then(function(){
+    fileInput.value='';
+    updateCamCta();
+    toast(files.length+'枚を追加しました');
+    if(!S.cam.stream) camError.classList.remove('show');
+  });
+});
+function importFile(file){
+  return new Promise(function(resolve){
+    var url=URL.createObjectURL(file);
+    var im=new Image();
+    /* v0.4.0: 取り込んだ写真は EXIF の GPS を優先し、なければ端末位置を使う */
+    var gpsP=readFileGPS(file);
+    im.onload=function(){
+      compressToBlob(im, im.naturalWidth, im.naturalHeight, 1600, function(blob,w,hh){
+        URL.revokeObjectURL(url);
+        if(!blob){ toast('読み込めませんでした'); resolve(); return; }
+        gpsP.then(function(g){
+          return addPhoto(blob,w,hh,g||S.loc);
+        }).then(function(rec){
+          S.cam.count++;
+          S.cam.lastId=rec.id;
+          updateCamThumb();
+          resolve();
+        }).catch(function(){ toast('保存できませんでした（容量不足）'); resolve(); });
+      });
+    };
+    im.onerror=function(){ URL.revokeObjectURL(url); toast('この画像は読み込めませんでした'); resolve(); };
+    im.src=url;
+  });
+}
+
+/* ============================================================
+   位置情報（EXIF GPS / 端末位置）
+   ============================================================ */
+/* 端末外に送らないため、緯度・経度の表示と地図リンクのみ（逆ジオコーディングは行わない） */
+function fmtLatLng(lat,lng){
+  if(lat==null||lng==null) return '';
+  var ns=lat>=0?'N':'S', ew=lng>=0?'E':'W';
+  return Math.abs(lat).toFixed(5)+'° '+ns+', '+Math.abs(lng).toFixed(5)+'° '+ew;
+}
+function mapUrl(lat,lng){ return 'https://www.google.com/maps?q='+lat+','+lng; }
+
+/* JPEG の APP1(Exif) から GPS を読む。取れなければ null */
+function readExifGPS(buf){
+  try{
+    var v=new DataView(buf);
+    if(v.byteLength<4 || v.getUint16(0)!==0xFFD8) return null;
+    var off=2, len=v.byteLength;
+    while(off<len-4){
+      if(v.getUint8(off)!==0xFF){ off++; continue; }
+      var marker=v.getUint8(off+1);
+      if(marker===0xDA||marker===0xD9) break;
+      var size=v.getUint16(off+2);
+      if(marker===0xE1 && size>8){
+        var ex=off+4;
+        if(v.getUint32(ex)===0x45786966){ /* 'Exif' */
+          var tiff=ex+6;
+          var little=(v.getUint16(tiff)===0x4949);
+          var g16=function(o){return v.getUint16(o,little)};
+          var g32=function(o){return v.getUint32(o,little)};
+          var ifd0=tiff+g32(tiff+4);
+          var n=g16(ifd0), gpsIfd=0, i;
+          for(i=0;i<n;i++){
+            var e=ifd0+2+i*12;
+            if(g16(e)===0x8825){ gpsIfd=tiff+g32(e+8); break; }
+          }
+          if(!gpsIfd) return null;
+          var gn=g16(gpsIfd), lat=null, lng=null, latRef='N', lngRef='E';
+          for(i=0;i<gn;i++){
+            var ge=gpsIfd+2+i*12;
+            var tag=g16(ge), type=g16(ge+2), valOff=ge+8;
+            if(type===2){
+              if(tag===1) latRef=String.fromCharCode(v.getUint8(valOff));
+              if(tag===3) lngRef=String.fromCharCode(v.getUint8(valOff));
+            } else if(type===5 && (tag===2||tag===4)){
+              var p=tiff+g32(valOff), dms=0, div=[1,60,3600];
+              for(var k=0;k<3;k++){
+                var num=g32(p+k*8), den=g32(p+k*8+4);
+                dms += (den?num/den:0)/div[k];
+              }
+              if(tag===2) lat=dms; else lng=dms;
+            }
+          }
+          if(lat==null||lng==null) return null;
+          if(latRef==='S') lat=-lat;
+          if(lngRef==='W') lng=-lng;
+          return {lat:lat,lng:lng};
+        }
+      }
+      off += 2 + size;
+    }
+  }catch(e){}
+  return null;
+}
+function readFileGPS(file){
+  if(!file || !file.arrayBuffer) return Promise.resolve(null);
+  return file.arrayBuffer().then(function(buf){
+    var g=readExifGPS(buf);
+    if(g) return g;
+    return null;
+  }).catch(function(){ return null; });
+}
+
+/* 撮影時の端末位置（許可されたときだけ。拒否・失敗は無視） */
+function ensureLocation(){
+  if(S.locAsked) return;
+  S.locAsked=true;
+  if(!navigator.geolocation) return;
+  try{
+    navigator.geolocation.getCurrentPosition(function(pos){
+      S.loc={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    },function(){}, {enableHighAccuracy:false,timeout:8000,maximumAge:600000});
+  }catch(e){}
+}
+
+/* ---------- 逆ジオコーディング（座標 → 住所） ----------
+   重要: 座標を外に出すのは「ユーザーが『住所を調べる』を押したとき」だけ。
+   写真そのものは一切送らない（INV-7）。結果はレコードに保存して再取得しない。 */
+function composeAddr(j){
+  if(!j) return '';
+  var a=j.address||{};
+  var parts=[a.state, a.city||a.town||a.village||a.county||a.city_district,
+             a.suburb||a.quarter||a.neighbourhood, a.road||a.pedestrian, a.house_number];
+  var out=[];
+  parts.forEach(function(x){
+    if(!x) return;
+    if(out.length && out[out.length-1]===x) return;  /* 同じ語の重複を除く */
+    if(out.length && out.join('').indexOf(x)>=0) return;
+    out.push(x);
+  });
+  var s=out.join('');
+  if(s.length<2) s=j.display_name||'';
+  return s;
+}
+function lookupAddress(p, cb){
+  if(p.lat==null||p.lng==null){ cb(null); return; }
+  if(p.addr){ cb(p.addr); return; }
+  if(!window.fetch){ cb(null); return; }
+  var url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ja'
+    +'&lat='+encodeURIComponent(p.lat)+'&lon='+encodeURIComponent(p.lng);
+  var ctl=window.AbortController?new AbortController():null;
+  var timer=setTimeout(function(){ if(ctl){ try{ctl.abort()}catch(e){} } },9000);
+  fetch(url, ctl?{signal:ctl.signal}:{}).then(function(r){
+    if(!r.ok) throw new Error('http');
+    return r.json();
+  }).then(function(j){
+    clearTimeout(timer);
+    var a=composeAddr(j);
+    if(!a) throw new Error('empty');
+    p.addr=a;
+    return dbPut(p).then(function(){ cb(a); });
+  }).catch(function(){ clearTimeout(timer); cb(null); });
+}
+/* 情報シートの「位置情報」行 */
+function locRowHtml(p){
+  if(p.lat==null||p.lng==null){
+    return '<div class="row"><span class="rk">位置情報'+
+      '<span class="loc-sub">この写真には位置情報がありません</span></span>'+
+      '<span class="rv">—</span></div>';
+  }
+  var ll=fmtLatLng(p.lat,p.lng);
+  var addr=p.addr?esc(p.addr):'';
+  return '<div class="row" style="display:block">'+
+      '<span class="rk">位置情報'+
+        '<span class="loc-sub" id="dp-addr">'+(addr?addr:'住所はまだ調べていません')+'</span>'+
+        '<span class="loc-sub" style="font-variant-numeric:tabular-nums">'+ll+'</span>'+
+      '</span>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+        '<a class="loc-btn" id="dp-map" href="'+mapUrl(p.lat,p.lng)+'" target="_blank" rel="noopener">'+
+          '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>'+
+          '地図で開く</a>'+
+        (addr?'':'<button class="loc-btn" id="dp-geo">'+
+          '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>'+
+          '住所を調べる</button>')+
+      '</div>'+
+      (addr?'':'<p class="loc-sub" style="margin-top:8px">住所を調べるときだけ、この座標が外部の地図サービスに送られます。写真は送られません。</p>')+
+    '</div>';
+}
+
+/* ============================================================
+   写真ビューア（拡大・回転・保存）
+   ============================================================ */
+var V={p:null,rot:0,scale:1,tx:0,ty:0,open:false,from:null};
+var vStage=null, vImg=null;
+
+function vApply(){
+  if(!vImg) return;
+  var t='translate('+V.tx+'px,'+V.ty+'px) rotate('+V.rot+'deg) scale('+V.scale+')';
+  vImg.style.transform=t;
+  var n=$('#viewer-note');
+  if(n) n.textContent = V.scale>1 ? 'ピンチで拡大 ／ ダブルタップで等倍' : 'ピンチで拡大 ／ ダブルタップで等倍に戻す';
+  var sv=$('#viewer-save');
+  if(sv) sv.disabled = (((V.rot%360)+360)%360)===0;
+}
+function vReset(keepRot){
+  V.scale=1; V.tx=0; V.ty=0;
+  if(!keepRot) V.rot=0;
+  vApply();
+}
+function openViewer(p,from){
+  if(!p){ toast('写真がありません'); return; }
+  vStage=vStage||$('#viewer-stage');
+  vImg=vImg||$('#viewer-img');
+  V.p=p; V.rot=0; V.scale=1; V.tx=0; V.ty=0; V.open=true; V.from=from||S.screen;
+  vImg.src=urlFor(p);
+  vImg.style.transform='none';
+  var m=$('#viewer-meta');
+  if(m) m.textContent=fmtDate(p.createdAt)+(p.lat!=null?' ・ 位置情報あり':'');
+  $('#viewer').classList.add('show');
+  vApply();
+}
+function closeViewer(){
+  V.open=false;
+  V.p=null;
+  $('#viewer').classList.remove('show');
+  var t=$('#toast-wrap'); if(t) t.style.zIndex='';
+}
+function viewerRotate(dir){
+  if(!V.p) return;
+  V.rot=((V.rot+(dir*90))%360+360)%360;
+  vApply();
+}
+function viewerSave(){
+  var p=V.p; if(!p) return;
+  var r=((V.rot%360)+360)%360;
+  if(r===0){ toast('回転していないため保存の必要はありません'); return; }
+  var img=new Image();
+  img.onload=function(){
+    var swap=(r===90||r===270);
+    var w=swap?img.naturalHeight:img.naturalWidth;
+    var h=swap?img.naturalWidth:img.naturalHeight;
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    var x=c.getContext('2d');
+    x.translate(w/2,h/2);
+    x.rotate(r*Math.PI/180);
+    x.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);
+    c.toBlob(function(blob){
+      if(!blob){ toast('保存できませんでした'); return; }
+      p.blob=blob; p.width=w; p.height=h;
+      dbPut(p).then(function(){
+        revoke(p.id);
+        V.rot=0;
+        vImg.src=urlFor(p);
+        vReset(true);
+        toast('回転を保存しました');
+        renderCurrent();
+      }).catch(function(){ toast('保存できませんでした'); });
+    },'image/jpeg',0.9);
+  };
+  img.onerror=function(){ toast('画像を読み込めませんでした'); };
+  img.src=urlFor(p);
+}
+
+/* ピンチ／パン／ダブルタップ */
+(function bindViewer(){
+  var stage=$('#viewer-stage'); if(!stage) return;
+  var ptrs={}, base=null, lastTap=0;
+  function count(){ return Object.keys(ptrs).length; }
+  function dist(a,b){ return Math.sqrt(Math.pow(a.x-b.x,2)+Math.pow(a.y-b.y,2)); }
+  stage.addEventListener('pointerdown',function(e){
+    ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+    if(count()===2){
+      var ids=Object.keys(ptrs);
+      var a=ptrs[ids[0]], b=ptrs[ids[1]];
+      base={d:dist(a,b)||1, s:V.scale};
+    } else if(count()===1){
+      var now=Date.now();
+      if(now-lastTap<280){ vReset(true); lastTap=0; base=null; return; }
+      lastTap=now;
+      base={pan:true, x:e.clientX, y:e.clientY, tx:V.tx, ty:V.ty};
+    }
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!ptrs[e.pointerId]) return;
+    ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    if(!base) return;
+    if(count()===2 && base.d){
+      var ids=Object.keys(ptrs);
+      var a=ptrs[ids[0]], b=ptrs[ids[1]];
+      var s=base.s*(dist(a,b)/base.d);
+      V.scale=Math.min(6,Math.max(1,s));
+      if(V.scale===1){ V.tx=0; V.ty=0; }
+      vApply();
+    } else if(count()===1 && base.pan && V.scale>1){
+      V.tx=base.tx+(e.clientX-base.x);
+      V.ty=base.ty+(e.clientY-base.y);
+      vApply();
+    }
+  });
+  function up(e){
+    delete ptrs[e.pointerId];
+    if(count()<2) base=(count()===1)?null:null;
+    if(V.scale<=1){ V.scale=1; V.tx=0; V.ty=0; vApply(); }
+  }
+  stage.addEventListener('pointerup',up);
+  stage.addEventListener('pointercancel',up);
+  stage.addEventListener('lostpointercapture',up);
+})();
+
+/* ビューアの操作ボタン */
+$('#viewer-close').addEventListener('click',function(){ closeViewer(); });
+$('#viewer-rot-l').addEventListener('click',function(){ viewerRotate(-1); });
+$('#viewer-rot-r').addEventListener('click',function(){ viewerRotate(1); });
+$('#viewer-save').addEventListener('click',function(){ viewerSave(); });
+$('#viewer-info').addEventListener('click',function(){ if(V.p) openPhotoSheet(V.p); });
+/* Escで閉じる（外部キーボード用。実機では不要だが安全） */
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && V.open) closeViewer(); });
+
+/* ============================================================
+   SORT
+   ============================================================ */
+var card=$('#card-current'), cardImg=$('#card-img'), deck=$('#deck');
+var stamps={ del:$('.stamp.del',card), keep:$('.stamp.keep',card), share:$('.stamp.share',card), later:$('.stamp.later',card) };
+
+[['del','delete'],['keep','keep'],['share','share'],['later','later']].forEach(function(pair){
+  var stamp=stamps[pair[0]], icon=$('.round-act[data-act="'+pair[1]+'"] svg');
+  stamp.insertBefore(icon.cloneNode(true),stamp.firstChild);
+  stamp.setAttribute('aria-hidden','true');
+});
+function startSort(){
+  var q=S.photos.filter(function(p){ return p.status==='unsorted'||p.status==='processing'; })
+    .sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); });
+  S.sort={queue:q,i:0,decisions:[],busy:false,pending:false,ending:false};
+  go('sort');
+  renderSort();
+  if(!q.length){
+    setTimeout(function(){
+      sheet('仕分けする写真がありません','<p>仕分けできる写真がありません。まだ撮影していない場合は「写真を撮る」から始めてください。</p>',
+        [{label:'写真を撮る',value:'shoot',kind:'primary'},{label:'ホームへ戻る',value:'home',kind:'ghost'}]).then(function(v){
+          if(v==='shoot'){ S.cam.count=0; go('camera'); } else go('home');
+        });
+    },260);
+  }
+}
+function renderSort(){
+  var st=S.sort, q=st.queue, i=st.i;
+  var total=q.length;
+  var done=Math.min(i,total);
+  $('#sort-progress').innerHTML = '残り <b>'+(total-done)+'</b> 枚 ・ 済み '+done+' 枚';
+  $('#sort-bar').style.width = (total? Math.round(done/total*100):0)+'%';
+  $('#btn-undo').disabled = !(st.decisions.length>0) || st.busy || st.pending;
+
+  var old=$('#card-next'); if(old) old.parentNode.removeChild(old);
+  var donePanel=$('#sort-done');
+
+  if(i>=total){
+    card.style.display='none';
+    if(!donePanel){
+      donePanel=h('<div id="sort-done" class="empty"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></div><h2>仕分けが終わりました</h2><p>結果を確認してください。</p><button class="btn btn-ghost btn-sm" id="done-to-lib" style="margin-top:6px">写真一覧を見る</button></div>');
+      donePanel.querySelector('#done-to-lib').addEventListener('click',function(){ go('library'); });
+      deck.appendChild(donePanel);
+    }
+    return;
+  }
+  if(donePanel) donePanel.parentNode.removeChild(donePanel);
+  card.style.display='';
+  card.style.transition='';
+  card.style.transform='';
+  card.style.opacity='1';
+  stamps.del.style.opacity=0; stamps.keep.style.opacity=0; stamps.share.style.opacity=0; stamps.later.style.opacity=0;
+
+  var cur=q[i];
+  cardImg.src=urlFor(cur);
+  $('#card-meta').textContent=[fmtDate(cur.createdAt)].concat(recordLabels(byId(cur.id)||cur)).join(' ・ ');
+
+  var next=q[i+1];
+  if(next){
+    var d=document.createElement('div');
+    d.className='card behind'; d.id='card-next';
+    var im=document.createElement('img'); im.src=urlFor(next); im.alt=''; d.appendChild(im);
+    deck.insertBefore(d, card);
+  }
+}
+function animateOut(dir, cb){
+  var tx=0,ty=0,rot=0;
+  if(dir==='left'){ tx=-window.innerWidth*0.9; rot=-16; }
+  else if(dir==='right'){ tx=window.innerWidth*0.9; rot=16; }
+  else { ty=window.innerHeight*0.6; }
+  card.style.transition='transform .32s cubic-bezier(.3,.8,.4,1), opacity .32s ease';
+  card.style.transform='translate('+tx+'px,'+ty+'px) rotate('+rot+'deg)';
+  card.style.opacity='0';
+  setTimeout(cb,290);
+}
+function act(action){
+  var st=S.sort;
+  if(st.busy||st.pending) return;
+  var p=st.queue[st.i]; if(!p) return;
+  if(st.ending) return;
+  if(action==='later'){ tagForLater(p,st); return; }
+  if(action==='share'){ quickShare(p,st); return; }
+  if(action!=='delete' && action!=='keep') return;
+  st.busy=true;
+  var dir = action==='delete'?'left':'right';
+  animateOut(dir,async function(){
+    var before=false;
+    if(action==='keep'){
+      try{ before=await writeKept(p,true); }
+      catch(e){ st.busy=false; renderSort(); toast('保持を記録できませんでした'); return; }
+    }
+    st.decisions.push({id:p.id,action:action,before:before});
+    st.i++;
+    st.busy=false;
+    renderSort();
+    if(st.i>=st.queue.length) finishSort();
+  });
+}
+/* 即時共有は操作イベント内で共有シートを開く（iOSのユーザー操作条件）。 */
+async function quickShare(p,st){
+  st.pending=true; springBack();
+  var handedOff=false;
+  try{
+    var data={files:[new File([p.blob],fname(p),{type:'image/jpeg'})]};
+    var canSend=!!navigator.share && (!navigator.canShare || navigator.canShare(data));
+    var saveLink='<p><a href="'+urlFor(p)+'" download="'+esc(fname(p))+'">写真を保存して手動で添付</a></p>';
+    if(!canSend){await sheet('写真の共有に対応していません',saveLink,[{label:'仕分けに戻る',value:'back'}]); return;}
+    try { await navigator.share(data); }
+    catch(first){
+      if(first && first.name==='AbortError') throw first;
+      var retry=sheet('この写真を共有する','<p>共有メニューが開きませんでした。下のボタンをタップして、もう一度お試しください。</p><button class="btn btn-primary" id="quick-retry">共有メニューを開く</button>'+saveLink,[{label:'仕分けに戻る',value:'back'}]);
+      var retryButton=sheetEl.querySelector('#quick-retry');
+      retryButton.onclick=function(){
+        retryButton.disabled=true;
+        try { closeSheet(navigator.share(data).then(function(){return 'sent';},function(err){return err && err.name==='AbortError'?'cancel':'failed';})); }
+        catch(e){closeSheet('failed');}
+      };
+      var outcome=await retry;
+      if(outcome!=='sent'){
+        if(outcome==='failed')await sheet('共有できませんでした','<p>写真は移動していません。必要なら写真を保存し、送り先のアプリから添付してください。</p>'+saveLink,[{label:'仕分けに戻る',value:'back'}]);
+        return;
+      }
+    }
+    handedOff=true;
+    await markStatus([p.id],'processing');
+    p.status='processing';
+    st.decisions.push({id:p.id,action:'share'}); st.i++;
+  }catch(e){
+    toast(handedOff?'共有後の状態を記録できませんでした':e && e.name==='AbortError'?'共有をキャンセルしました':'共有メニューを開けませんでした');
+  }finally{
+    st.pending=false; renderSort();
+    if(st.i>=st.queue.length) finishSort();
+  }
+}
+/* 保持は状態とは独立。DBの最新レコードにフラグだけを反映する。 */
+async function writeKept(p,value){
+  var db=await openDB();
+  var before=await new Promise(function(resolve,reject){
+    var tx=db.transaction(STORE,'readwrite'), store=tx.objectStore(STORE), get=store.get(p.id), prev;
+    get.onsuccess=function(){var r=get.result;if(!r||r.status==='trash'){tx.abort();return;}prev=!!r.kept;r.kept=value;store.put(r);};
+    tx.oncomplete=function(){resolve(prev);}; tx.onabort=tx.onerror=function(){reject(tx.error);};
+  });
+  p.kept=value; var rec=byId(p.id); if(rec)rec.kept=value;
+  return before;
+}
+async function setLater(p,value){
+  var rec=byId(p.id); if(!rec || rec.status==='trash') throw Error('missing');
+  await dbPut(Object.assign({},rec,{shareLater:value}));
+  rec.shareLater=p.shareLater=value;
+}
+async function tagForLater(p,st){
+  st.pending=true; springBack();
+  var before=!!p.shareLater;
+  try{ await setLater(p,true); st.decisions.push({id:p.id,action:'later',before:before}); st.i++; }
+  catch(e){ toast('タグを保存できませんでした'); }
+  st.pending=false; renderSort(); if(st.i>=st.queue.length) finishSort();
+}
+async function undo(){
+  var st=S.sort;
+  if(st.busy||st.pending) return;
+  if(!st.decisions.length) return;
+  var d=st.decisions[st.decisions.length-1];
+  if(d.action==='later'||d.action==='keep'){
+    st.pending=true;
+    try{ await (d.action==='keep'?writeKept:setLater)(st.queue[st.i-1],d.before); }
+    catch(e){ toast('タグを元に戻せませんでした'); return; }
+    finally{st.pending=false;}
+  }
+  st.decisions.pop();
+  var idx=-1;
+  for(var i=0;i<st.queue.length;i++){ if(st.queue[i].id===d.id){ idx=i; break; } }
+  if(idx>=0) st.i=Math.min(st.i,idx);
+  renderSort();
+  toast('直前の操作を取り消しました');
+}
+function leaveSort(){
+  var st=S.sort;
+  if(st.ending||st.busy||st.pending) return;
+  if(st.decisions.length){ finishSort(); return; }
+  go('home');
+}
+function openSharePicker(){ S.sel={}; S.aiMode='pick'; S.aiShared=null; go('ai'); }
+function finishSort(){
+  var st=S.sort;
+  if(st.ending||st.pending) return;
+  st.ending=true;
+  var dels=st.decisions.filter(function(d){return d.action==='delete';});
+  var total=dels.length;
+  if(!total){
+    st.ending=false;
+    st.decisions=[];
+    openSharePicker();
+    toast('仕分けを終えました');
+    return;
+  }
+  var html='<p>削除対象の写真が <b>'+dels.length+' 枚</b> あります。'+
+    '<br>ゴミ箱からは復元できます。</p>';
+  sheet('ゴミ箱に移動しますか？', html,
+    [{label:'ゴミ箱に移動',value:'yes',kind:'primary'},
+     {label:'キャンセル（写真を残す）',value:'no',kind:'ghost'}]).then(function(v){
+    if(v==='yes'){
+      var ids=dels.map(function(d){return d.id;});
+      moveToTrash(ids).then(function(){
+        st.decisions=[];
+        st.queue=[];
+        st.i=0;
+        st.ending=false;
+        openSharePicker();
+        toast(ids.length+'枚をゴミ箱へ移動しました');
+      });
+    } else {
+      st.decisions=[];
+      st.ending=false;
+      openSharePicker();
+      toast('写真はそのまま残しました');
+    }
+  });
+}
+$('#sort-back').addEventListener('click',leaveSort);
+$('#btn-undo').addEventListener('click',undo);
+$$('.round-act').forEach(function(b){
+  b.addEventListener('click',function(){ act(b.getAttribute('data-act')); });
+});
+
+/* ---------- swipe ---------- */
+var drag=null;
+card.addEventListener('pointerdown',function(e){
+  if(S.sort.busy||S.sort.pending) return;
+  if(!S.sort.queue[S.sort.i]) return;
+  drag={x:e.clientX,y:e.clientY,dx:0,dy:0,moved:false,id:e.pointerId};
+  card.style.transition='none';
+  try{ card.setPointerCapture(e.pointerId); }catch(err){}
+});
+card.addEventListener('pointermove',function(e){
+  if(!drag || e.pointerId!==drag.id) return;
+  drag.dx=e.clientX-drag.x; drag.dy=e.clientY-drag.y;
+  if(Math.abs(drag.dx)>5||Math.abs(drag.dy)>5) drag.moved=true;
+  var dx=drag.dx, dy=drag.dy;
+  stamps.later.style.opacity=0;
+  var horizontal=Math.abs(dx)>Math.abs(dy);
+  if(horizontal){
+    var rot=dx/18;
+    card.style.transform='translate('+dx+'px,'+(dy*0.15)+'px) rotate('+rot+'deg)';
+    stamps.del.style.opacity=dx<0?Math.min(1,Math.abs(dx)/90):0;
+    stamps.keep.style.opacity=dx>0?Math.min(1,dx/90):0;
+    stamps.share.style.opacity=0;
+  } else if(dy<0){
+    card.style.transform='translate('+(dx*0.25)+'px,'+dy+'px)';
+    stamps.share.style.opacity=Math.min(1,-dy/90);
+    stamps.del.style.opacity=0; stamps.keep.style.opacity=0;
+  } else {
+    stamps.del.style.opacity=stamps.keep.style.opacity=stamps.share.style.opacity=0;
+    stamps.later.style.opacity=Math.min(1,dy/96);
+    card.style.transform='translate('+(dx*0.25)+'px,'+dy+'px)';
+  }
+});
+function endDrag(){
+  if(!drag) return;
+  var dx=drag.dx, dy=drag.dy, moved=drag.moved;
+  drag=null;
+  if(!moved){
+    springBack();
+    var cur=S.sort.queue[S.sort.i];
+    if(cur) openPhotoSheet(cur);
+    return;
+  }
+  if(Math.abs(dx)>Math.abs(dy) && Math.abs(dx)>86){
+    card.style.transition='none';
+    act(dx<0?'delete':'keep');
+  } else if(dy < -96 && Math.abs(dy)>=Math.abs(dx)){
+    card.style.transition='none';
+    act('share');
+  } else if(dy>96 && dy>=Math.abs(dx)){
+    act('later');
+  } else {
+    springBack();
+  }
+}
+function springBack(){
+  card.style.transition='transform .26s cubic-bezier(.22,.8,.3,1)';
+  card.style.transform='translate(0,0) rotate(0)';
+  stamps.del.style.opacity=0; stamps.keep.style.opacity=0; stamps.share.style.opacity=0; stamps.later.style.opacity=0;
+}
+card.addEventListener('pointerup',endDrag);
+function cancelDrag(){ if(drag){ drag=null; springBack(); } }
+card.addEventListener('pointercancel',cancelDrag);
+card.addEventListener('lostpointercapture',cancelDrag);
+
+
+/* ============================================================
+   TRASH
+   ============================================================ */
+function renderTrash(){
+  var list=trashList().sort(function(a,b){ return (b.trashAt||0)-(a.trashAt||0); });
+  var grid=$('#trash-grid');
+  grid.innerHTML='';
+  $('#trash-count').textContent=list.length+' / '+TRASH_MAX;
+  $('#trash-empty').style.display=list.length?'none':'flex';
+  $('#btn-empty-trash').disabled=!list.length;
+
+  list.forEach(function(p){
+    var t=document.createElement('div');
+    t.className='tile';
+    var im=document.createElement('img'); im.src=urlFor(p); im.alt='削除した写真'; im.loading='lazy';
+    t.appendChild(im);
+    var age=document.createElement('span'); age.className='age'; age.textContent=fmtDate(p.trashAt||p.createdAt);
+    t.appendChild(age);
+    var btn=document.createElement('button');
+    btn.className='restore'; btn.setAttribute('aria-label','復元する');
+    btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 8H5V4"/><path d="M5.2 8.2A8 8 0 1 1 4 14"/></svg>';
+    btn.addEventListener('click',function(){
+      p.status='unsorted'; p.trashAt=null;
+      dbPut(p).then(function(){
+        renderTrash(); renderHome();
+        toast('1枚を未整理に戻しました');
+      });
+    });
+    t.appendChild(btn);
+    grid.appendChild(t);
+  });
+}
+$('#trash-back').addEventListener('click',function(){ go('home'); });
+$('#btn-empty-trash').addEventListener('click',function(){
+  var n=trashList().length;
+  if(!n) return;
+  sheet('ゴミ箱を空にしますか？','<p>'+n+'枚の写真を完全に削除します。この操作は取り消せません。</p>',
+    [{label:'完全に削除する',value:'yes',kind:'outline'},{label:'キャンセル',value:'no',kind:'ghost'}]).then(function(v){
+    if(v!=='yes') return;
+    var chain=Promise.resolve();
+    trashList().forEach(function(p){
+      chain=chain.then(function(){ return dbDel(p.id).then(function(){ revoke(p.id); }); });
+    });
+    chain.then(function(){
+      S.photos=S.photos.filter(function(p){return p.status!=='trash';});
+      renderTrash(); renderHome();
+      toast('ゴミ箱を空にしました');
+    });
+  });
+});
+/* ============================================================
+   AI SHARE
+   ============================================================ */
+function selectedPhotos(){
+  return S.photos.filter(function(p){ return p.status!=='trash' && S.sel[p.id]; });
+}
+$('#select-later').onclick=function(){
+  S.sel={}; S.photos.forEach(function(p){if(p.shareLater && p.status!=='trash') S.sel[p.id]=true;}); renderPicker();
+};
+function renderPicker(){
+  S.aiMode='pick';
+  $('#with-prompt').checked=false;
+  $('#ai-title').textContent='共有する';
+  $('#ai-picker').style.display='';
+  $('#ai-compose').style.display='none';
+  $('#ai-back-label').textContent='ホーム';
+  $('#ai-clear').style.visibility = selectedPhotos().length ? 'visible' : 'hidden';
+  $('#btn-ai-copy').style.display='none';
+  $('#ai-links').style.display='none';
+
+  var list=S.photos.filter(function(p){return p.status!=='trash';}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+  var tagged=list.filter(function(p){return p.shareLater;}).length;
+  $('#select-later').hidden=!tagged;
+  $('#select-later').textContent='「後で共有」の写真を選ぶ（'+tagged+'枚）';
+  var grid=$('#ai-grid');
+  grid.innerHTML='';
+  $('#ai-empty').style.display=list.length?'none':'flex';
+  $('#ai-picker-sub').style.display=list.length?'':'none';
+
+  list.forEach(function(p){
+    var t=document.createElement('div');
+    t.className='tile'+(S.sel[p.id]?' sel':'');
+    var im=document.createElement('img'); im.src=urlFor(p); im.alt=''; im.loading='lazy';
+    t.appendChild(im);
+    var pick=document.createElement('span');
+    pick.className='pick'+(S.sel[p.id]?' on':'');
+    pick.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+    t.appendChild(pick);
+    if(p.shareLater){var badge=document.createElement('span'); badge.className='later-chip'; badge.textContent='後で共有'; t.appendChild(badge);}
+    if(p.sharedAt){
+      var chip=document.createElement('span'); chip.className='status-chip'; chip.textContent='共有済み';
+      t.appendChild(chip);
+    }
+    t.addEventListener('click',function(){
+      if(S.sel[p.id]) delete S.sel[p.id];
+      else S.sel[p.id]=true;
+      renderPicker();
+    });
+    grid.appendChild(t);
+  });
+
+  var n=selectedPhotos().length;
+  var btn=$('#btn-ai-share');
+  btn.disabled = n===0;
+  $('#btn-ai-share-label').textContent = n ? '次へ（'+n+'枚）' : '写真を選ぶ';
+}
+function renderCompose(){
+  S.aiMode='compose';
+  $('#ai-title').textContent='共有の準備';
+  $('#ai-picker').style.display='none';
+  $('#ai-compose').style.display='';
+  $('#ai-back-label').textContent='写真を選ぶ';
+  $('#ai-clear').style.visibility='hidden';
+
+  var items=selectedPhotos();
+  var strip=$('#ai-thumbs');
+  strip.innerHTML='';
+  items.forEach(function(p){
+    var t=document.createElement('div'); t.className='t';
+    var im=document.createElement('img'); im.src=urlFor(p); im.alt=''; t.appendChild(im);
+    var rm=document.createElement('button'); rm.className='rm'; rm.setAttribute('aria-label','選択から外す');
+    rm.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    rm.addEventListener('click',function(){
+      delete S.sel[p.id]; S.aiShared=null;
+      if(!selectedPhotos().length){ renderPicker(); return; }
+      renderCompose();
+    });
+    t.appendChild(rm);
+    strip.appendChild(t);
+  });
+
+  $('#ai-prompt').value=S.prompt;
+  updatePromptNote();
+
+  $('#ai-result').style.display = S.aiShared ? '' : 'none';
+  $('#ai-result').textContent=S.aiShared||'';
+
+  var btn=$('#btn-ai-share');
+  btn.disabled=false;
+  $('#btn-ai-share-label').textContent = S.aiShared ? 'もう一度共有する（'+items.length+'枚）' : '共有する（'+items.length+'枚）';
+  syncPromptFields();
+}
+function syncPromptFields(){
+  var enabled=$('#with-prompt').checked;
+  $('#prompt-fields').hidden=!enabled;
+  $('#btn-ai-copy').style.display=enabled?'':'none';
+  $('#ai-links').style.display=enabled?'':'none';
+}
+$('#with-prompt').addEventListener('change',syncPromptFields);
+function updatePromptNote(){
+  var note=$('#ai-prompt-note');
+  if(S.prompt==='calendar'){
+    note.textContent='予定の項目（イベント名・日時・場所・持ち物など）を抜き出すプロンプトです。推測で補完させません。';
+  } else {
+    note.textContent='最初に400文字以内の要約、続いてメモに貼り付けられるMarkdown形式の詳細を出力します。';
+  }
+  renderPromptPreview();
+}
+/* 選択中のプロンプト本文をプルダウンの下に表示する */
+function renderPromptPreview(){
+  var el=$('#ai-prompt-preview'), cnt=$('#ai-prompt-count');
+  if(!el) return;
+  var t=promptText(S.prompt);
+  el.textContent=t;
+  if(cnt) cnt.textContent=t.length+' 文字';
+  el.scrollTop=0;
+}
+function promptText(kind){
+  if(kind==='calendar'){
+    return [
+      '以下の画像から予定の情報を読み取り、カレンダー登録用に整理してください。',
+      '',
+      '【抽出する項目】',
+      '・イベント名',
+      '・日付',
+      '・開始時刻／終了時刻',
+      '・場所',
+      '・詳細',
+      '・持ち物',
+      '・注意事項',
+      '',
+      '【ルール】',
+      '・複数の予定がある場合は、予定ごとに分けて整理してください。',
+      '・画像に書かれていない情報は推測で補完しないでください。不明な項目は「記載なし」としてください。',
+      '・日付・時刻・場所は読み取れる形のまま正確に抜き出してください。',
+      '・最後に、各予定を一行でまとめたサマリーを添えてください。',
+      '',
+      '【出力形式】',
+      '予定1',
+      'イベント名：',
+      '日付：',
+      '開始時刻／終了時刻：',
+      '場所：',
+      '詳細：',
+      '持ち物：',
+      '注意事項：'
+    ].join('\n');
+  }
+  return [
+    '画像の内容を、次の順序で日本語で出力してください。前置きや末尾の解説は不要です。',
+    '1. コードブロックの外に、何の資料で、何が重要かが分かる簡単な要約を1段落・400文字以内で書いてください。',
+    '2. 続けて詳細を、```markdown で始まり ``` で閉じる単一のコードブロックにまとめてください。400文字の制限は要約だけに適用します。',
+    'ブロック内は、そのままObsidianやメモ帳に貼れる独立したノートにします。先頭に「# 資料を特定できるタイトル」、続いて内容に合う小見出し（##）と箇条書きを使ってください。',
+    '日付・時刻・期限、金額・数量・型番、人名・組織名・場所、連絡先、やること、条件・例外を、該当するものだけ残してください。何の日付・金額かも添え、数字と検索に使う固有名詞は原文の表記を保ってください。',
+    '複数の資料は同じブロック内で見出しを分けてください。全文の書き写しや重複は避け、読めない箇所は「判読不能」とし、推測で補わないでください。'
+  ].join('\n\n');
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    ta.setAttribute('readonly','');
+    ta.style.cssText='position:absolute;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0,text.length);
+    var ok=document.execCommand('copy');
+    ta.parentNode.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function markStatus(ids,status){
+  var chain=Promise.resolve();
+  ids.forEach(function(id){
+    chain=chain.then(function(){
+      var p=byId(id); if(!p) return;
+      p.status=status;
+      if(status==='processing'){ p.sharedAt=Date.now(); p.shareLater=false; }
+      return dbPut(p);
+    });
+  });
+  return chain;
+}
+function showResult(list){
+  S.aiShared='共有済み：'+list+'枚';
+}
+function shareAI(){
+  var items=selectedPhotos();
+  if(!items.length) return;
+  var text=$('#with-prompt').checked?promptText(S.prompt):'';
+  var files=[];
+  items.forEach(function(p){
+    try{ files.push(new File([p.blob], fname(p), {type:'image/jpeg'})); }catch(e){}
+  });
+  var ids=items.map(function(p){return p.id;});
+
+  var payload={files:files};
+  if(text) payload.text=text;
+  var canFiles=false;
+  try{
+    canFiles = files.length===items.length && !!navigator.canShare && !!navigator.share && navigator.canShare(payload);
+  }catch(e){ canFiles=false; }
+
+  if(canFiles){
+    navigator.share(payload).then(function(){
+      markStatus(ids,'processing').then(function(){
+        showResult(ids.length);
+        afterShared(ids);
+      }).catch(function(){toast('共有履歴を記録できませんでした');});
+    }).catch(function(err){
+      if(err && (err.name==='AbortError'||err.name==='NotAllowedError')) return;
+      manualFallback(text, items, ids);
+    });
+  } else {
+    manualFallback(text, items, ids);
+  }
+}
+function afterShared(ids){
+  refresh().then(function(){
+    if(S.screen==='ai' && S.aiMode==='compose'){
+      renderCompose();
+    }
+  });
+}
+function manualFallback(text, items, ids){
+  (text?copyText(text):Promise.resolve(false)).then(function(copied){
+    var note='<p>共有メニューを利用できません。写真を保存し、送り先のアプリから添付してください。</p>';
+    items.forEach(function(p,i){note+='<p><a href="'+urlFor(p)+'" download="'+esc(fname(p))+'">写真'+(i+1)+'を保存</a></p>';});
+    if(text) note+='<p>'+(copied?'プロンプトはコピー済みです。':'「プロンプトをコピー」から本文をコピーできます。')+'</p>';
+    sheet('手動で共有する',note,
+      [{label:'手動で共有したので履歴に記録',value:'mark',kind:'primary'},
+       {label:'あとで',value:'later',kind:'ghost'}]).then(function(v){
+      if(v==='mark'){
+        markStatus(ids,'processing').then(function(){
+          showResult(ids.length);
+          afterShared(ids);
+        });
+      }
+    });
+  });
+}
+$('#ai-back').addEventListener('click',back);
+$('#ai-clear').addEventListener('click',function(){ S.sel={}; renderPicker(); });
+$('#btn-ai-share').addEventListener('click',function(){
+  if(S.aiMode==='pick'){
+    if(!selectedPhotos().length) return;
+    S.aiShared=null;
+    renderCompose();
+    return;
+  }
+  shareAI();
+});
+$('#btn-ai-copy').addEventListener('click',function(){
+  var text=promptText(S.prompt);
+  copyText(text).then(function(ok){ toast(ok?'プロンプトをコピーしました':'コピーできませんでした'); });
+});
+$('#ai-prompt').addEventListener('change',function(){
+  S.prompt=this.value;
+  try{ localStorage.setItem('folio.prompt',S.prompt); }catch(e){}
+  updatePromptNote();
+});
+
+
+/* ============================================================
+   LIBRARY / PHOTO DETAIL  (ステータスの確認と変更)
+   ============================================================ */
+function recordLabels(p){return [[p.kept,'保持'],[p.shareLater,'後で共有'],[p.sharedAt,'共有済み']].filter(function(pair){return !!pair[0];}).map(function(pair){return pair[1];});}
+function renderCurrent(){
+  renderHome();
+  if(S.screen==='library') renderLibrary();
+  if(S.screen==='trash') renderTrash();
+  if(S.screen==='ai' && S.aiMode==='pick') renderPicker();
+}
+function renderLibrary(){
+  var list=S.photos.filter(function(p){return p.status!=='trash';}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
+  var groups={all:list,kept:list.filter(function(p){return !!p.kept;}),later:list.filter(function(p){return !!p.shareLater;}),shared:list.filter(function(p){return !!p.sharedAt;})};
+  var filters=[['all','すべて'],['kept','保持'],['later','後で共有'],['shared','共有済み']];
+  var box=$('#lib-filter'); box.innerHTML='';
+  filters.forEach(function(c){
+    var b=document.createElement('button');
+    b.className='chip'+(S.libFilter===c[0]?' on':'');
+    b.setAttribute('aria-pressed',String(S.libFilter===c[0]));
+    b.innerHTML=c[1]+'<span class="c">'+groups[c[0]].length+'</span>';
+    b.addEventListener('click',function(){ S.libFilter=c[0]; renderLibrary(); });
+    box.appendChild(b);
+  });
+  var shown=groups[S.libFilter]||list;
+  var g=$('#lib-grid'); g.innerHTML='';
+  shown.forEach(function(p){
+    var t=document.createElement('div'); t.className='tile';
+    var im=document.createElement('img'); im.src=urlFor(p); im.alt=''; im.loading='lazy'; t.appendChild(im);
+    var labels=document.createElement('span'); labels.className='library-labels';
+    recordLabels(p).forEach(function(label){var chip=document.createElement('span');chip.textContent=label;labels.appendChild(chip);});
+    t.appendChild(labels);
+    t.addEventListener('click',function(){ openViewer(p,'library'); });
+    g.appendChild(t);
+  });
+  $('#lib-empty').style.display=shown.length?'none':'flex';
+  $('#lib-total').textContent=list.length+' 枚';
+  $('#lib-empty h2').textContent=list.length?'該当する写真はありません':'写真がありません';
+  $('#lib-empty p').textContent=list.length?'他のフィルターを選んでください。':'ホームの「写真を撮る」から撮影してください。';
+  var sortable=list.filter(function(p){return p.status==='unsorted'||p.status==='processing';}).length;
+  $('#lib-start').disabled = sortable===0;
+  $('#lib-start-label').textContent = sortable ? '仕分けを始める（'+sortable+'枚）' : '仕分ける写真がありません';
+}
+function advancePast(p){
+  if(S.screen!=='sort') return;
+  var cur=S.sort.queue[S.sort.i];
+  if(!cur || cur.id!==p.id) return;
+  S.sort.decisions.push({id:p.id,action:'skip'});
+  S.sort.i++;
+  renderSort();
+  if(S.sort.i>=S.sort.queue.length) finishSort();
+}
+function openPhotoSheet(p){
+  p=byId(p.id)||p;
+  closeSheet(null);
+  var el=document.createElement('div');
+  el.className='sheet';
+  el.innerHTML='<div class="sheet-handle"></div>'+
+    '<h3>写真の情報</h3>'+
+    '<div class="sheet-body">'+
+      '<div class="detail-thumb"><img src="'+urlFor(p)+'" alt=""></div>'+
+      '<div class="group" style="margin-top:14px">'+
+        '<div class="row"><span class="rk">撮影日時</span><span class="rv">'+fmtDate(p.createdAt)+'</span></div>'+
+        '<div class="row"><span class="rk">仕分け・共有の記録</span><span class="rv" id="dp-records">'+(recordLabels(p).join('・')||'記録なし')+'</span></div>'+
+        (p.sharedAt?'<div class="row"><span class="rk">共有日時</span><span class="rv">'+fmtDate(p.sharedAt)+'</span></div>':'')+
+        locRowHtml(p)+
+      '</div>'+
+    '</div>'+
+    '<div style="flex:0 0 auto;padding-top:12px">'+
+      '<button class="btn btn-primary" id="dp-share">'+
+        '<svg viewBox="0 0 24 24"><path d="M12 15.5V4"/><path d="M8 8l4-4 4 4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg>'+
+        '共有する</button>'+
+      '<button class="btn btn-outline" id="dp-del" style="margin-top:8px">'+
+        '<svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V5.4A1.4 1.4 0 0 1 10.9 4h2.2a1.4 1.4 0 0 1 1.4 1.4V7"/><path d="M6 7l.9 12A2 2 0 0 0 8.9 21h6.2a2 2 0 0 0 2-1.9L18 7"/></svg>'+
+        'ゴミ箱へ移動</button>'+
+    '</div>';
+
+
+  /* 住所を調べる（ユーザーが押したときだけ座標を外部へ） */
+  var geoBtn=el.querySelector('#dp-geo');
+  if(geoBtn){
+    geoBtn.addEventListener('click',function(){
+      var sub=el.querySelector('#dp-addr');
+      geoBtn.disabled=true;
+      if(sub){ sub.textContent='住所を調べています…'; sub.classList.add('loading'); }
+      lookupAddress(p,function(addr){
+        if(addr){
+          if(sub){ sub.textContent=addr; sub.classList.remove('loading'); }
+          if(geoBtn.parentNode) geoBtn.parentNode.removeChild(geoBtn);
+          toast('住所を取得しました');
+        } else {
+          if(sub){ sub.textContent='住所を取得できませんでした（地図ボタンから確認できます）'; sub.classList.remove('loading'); }
+          geoBtn.disabled=false;
+        }
+      });
+    });
+  }
+  el.querySelector('#dp-share').addEventListener('click',function(){
+    if(V.open) closeViewer();
+    $('#with-prompt').checked=false;
+    S.sel={}; S.sel[p.id]=true;
+    S.aiShared=null;
+    closeSheet();
+    S.aiMode='compose';
+    go('ai');
+    renderCompose();
+  });
+  el.querySelector('#dp-del').addEventListener('click',function(){
+    closeSheet();
+    sheet('ゴミ箱へ移動しますか？','<p>この写真をゴミ箱へ移します。ゴミ箱からは復元できます。</p>',
+      [{label:'移動する',value:'yes',kind:'outline'},{label:'キャンセル',value:'no',kind:'ghost'}]).then(function(v){
+      if(v!=='yes') return;
+      advancePast(p);
+      moveToTrash([p.id]).then(function(){ renderCurrent(); toast('ゴミ箱へ移動しました'); });
+    });
+  });
+
+  $('#app').appendChild(el);
+  sheetEl=el; sheetResolve=null;
+  var scrim=$('#scrim');
+  scrim.classList.add('show');
+  scrim.onclick=function(){ closeSheet(null); };
+  requestAnimationFrame(function(){ el.classList.add('show'); });
+}
+$('#lib-start').addEventListener('click',function(){ startSort(); });
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function loadSettings(){
+  try{
+    var p=localStorage.getItem('folio.prompt');
+    if(p==='calendar'||p==='transcribe') S.prompt=p;
+  }catch(e){}
+}
+function renderCapacity(){
+  var n=S.photos.length;
+  var bytes=S.photos.reduce(function(a,p){ return a + ((p.blob&&p.blob.size)||0); },0);
+  var cp=$('#cap-photos'); if(cp) cp.textContent=n+' 枚';
+  var cs=$('#cap-size'); if(cs) cs.textContent=fmtSize(bytes);
+  if(navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(function(est){
+      $('#cap-quota').textContent=Number.isFinite(est.usage)?fmtSize(est.usage):'不明';
+      $('#cap-quota-sub').textContent=est.quota>0?'保存上限の目安：約'+fmtSize(est.quota):'ブラウザによる推定';
+    }).catch(function(){ $('#cap-quota').textContent='不明'; });
+  }
+}
+$('#btn-help').addEventListener('click',function(){
+  sheet('使い方',
+    '<div class="help-step"><span class="n">1</span><div><b>撮る</b><span>ホームの「写真を撮る」でカメラが開きます。続けて何枚でも撮れます。</span></div></div>'+
+    '<div class="help-step"><span class="n">2</span><div><b>仕分ける</b><span>左スワイプで削除対象、右で保持、上で即時共有、下で後で共有。ボタンでも同じ操作ができます。</span></div></div>'+
+    '<div class="help-step"><span class="n">3</span><div><b>共有する</b><span>「共有する」で写真を選び、端末の共有メニューで送り先を選びます。</span></div></div>'+
+    '<div class="help-step"><span class="n">4</span><div><b>共有履歴を見る</b><span>写真一覧の「共有済み」で確認できます。</span></div></div>',
+    [{label:'閉じる',value:'ok',kind:'ghost'}]);
+});
+
+/* ============================================================
+   バージョン確認（ホーム画面アプリのキャッシュ対策）
+   ============================================================ */
+var APP_VERSION='0.6.3';
+
+/* 公開中の index.html を取り直して、埋まっているバージョン文字列を読む。
+   ?_u= を付けることでキャッシュを迂回する（これが無いと古いHTMLが返る） */
+function fetchLiveVersion(){
+  if(!window.fetch) return Promise.resolve(null);
+  var url=location.pathname+'?_u='+Date.now();
+  return fetch(url,{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('http');
+    return r.text();
+  }).then(function(html){
+    var m=html.match(/id="ver-num"[^>]*>\s*([0-9]+\.[0-9]+\.[0-9]+)/);
+    return m?m[1]:null;
+  }).catch(function(){ return null; });
+}
+
+function cmpVer(a,b){
+  var x=String(a||'').split('.'), y=String(b||'').split('.');
+  for(var i=0;i<3;i++){
+    var n=parseInt(x[i]||'0',10)||0, m=parseInt(y[i]||'0',10)||0;
+    if(n!==m) return n<m?-1:1;
+  }
+  return 0;
+}
+
+function showUpdateBar(live){
+  if($('#upd-bar')) return;
+  var bar=document.createElement('div');
+  bar.className='upd-bar'; bar.id='upd-bar';
+  bar.innerHTML='<span>新しい版（'+esc(live)+'）があります</span>'+
+    '<button id="upd-go">再読み込み</button>';
+  $('#app').appendChild(bar);
+  bar.querySelector('#upd-go').addEventListener('click',function(){
+    /* クエリを変えてナビゲートする＝キャッシュではないHTMLを取りに行かせる */
+    location.replace(location.pathname+'?_r='+Date.now());
+  });
+}
+
+/* 手動チェック（設定画面の「最新版を確認」） */
+var _updLast=0, _updBusy=false;
+function checkUpdate(manual){
+  var now=Date.now();
+  /* 自動チェックは10分に1回まで（毎回フルHTMLを取りに行かない） */
+  if(!manual && (now-_updLast < 600000)) return Promise.resolve(null);
+  if(_updBusy) return Promise.resolve(null);
+  _updBusy=true; _updLast=now;
+  var st=$('#upd-state');
+  if(st) st.textContent='確認中…';
+  return fetchLiveVersion().then(function(live){
+    _updBusy=false;
+    if(!live){
+      if(st) st.textContent='確認できません';
+      if(manual) toast('最新版を確認できませんでした（通信環境をご確認ください）');
+      return null;
+    }
+    var newer = cmpVer(APP_VERSION, live) < 0;   /* 公開中の方が新しい */
+    if(newer){
+      if(st) st.textContent='新 '+live;
+      showUpdateBar(live);
+      if(manual) toast('新しい版（'+live+'）があります');
+    } else {
+      if(st) st.textContent='最新';
+      if(manual) toast('最新版です（'+APP_VERSION+'）');
+    }
+    return live;
+  }).catch(function(){ _updBusy=false; if(st) st.textContent='確認できません'; return null; });
+}
+
+/* 手動チェックのボタン */
+$('#btn-check-update').addEventListener('click',function(){ checkUpdate(true); });
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+function boot(){
+  screens={ home:$('#screen-home'), camera:$('#screen-camera'), sort:$('#screen-sort'),
+            trash:$('#screen-trash'), ai:$('#screen-ai'), settings:$('#screen-settings'),
+            library:$('#screen-library'), help:$('#screen-help') };
+  loadSettings();
+  /* バージョン表記は APP_VERSION を唯一の正とする（HTML側は初期表示用の控え） */
+  var vn=$('#ver-num'); if(vn) vn.textContent=APP_VERSION;
+  refresh().then(function(){
+    if(!S.photos.length && !localStorage.getItem('folio.seen')){
+      try{ localStorage.setItem('folio.seen','1'); }catch(e){}
+    }
+  });
+  go('home');
+
+  /* 起動時に一度だけ静かに新バージョンを確認（ホーム画面アプリのキャッシュ対策） */
+  setTimeout(function(){ checkUpdate(false); },2500);
+
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'){
+      refresh();
+      /* 復帰時にも確認（ホーム画面アプリは開きっぱなしになりがち） */
+      checkUpdate(false);
+    }
+  });
+  document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
+  ['gesturechange','gestureend'].forEach(function(t){ document.addEventListener(t,function(e){ e.preventDefault(); }); });
+
+  window.addEventListener('beforeunload',function(){
+    if(S.sort.decisions && S.sort.decisions.length){ /* 未確定の仕分けは保存しない（写真は失われない） */ }
+  });
+
+  if(navigator.storage && navigator.storage.persist){
+    navigator.storage.persisted().then(function(p){ if(!p) return navigator.storage.persist(); }).catch(function(){});
+  }
+}
+boot();
+
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
